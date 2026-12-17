@@ -223,6 +223,20 @@ svg{max-width:100%;height:auto;display:block}
 <div class="passos" id="passos"></div>
 </section>
 
+<section id="lote" hidden>
+<h2>Em 160 céus sem sistemática, o boosting com dobras aleatórias apaga 80% da potência em ℓ 2–10</h2>
+<p class="mut" style="font-size:13.5px">Resultado parcial do lote no Colab, em nside 256, atualizado conforme as tarefas terminam. Razão ⟨C corrigido⟩/⟨C do céu limpo⟩ (1 = potência recuperada), com erro padrão pareado entre céus. Número de céus entre parênteses.</p>
+<div class="g2">
+<div><h3>Céu limpo, ℓ 2–10</h3><div class="bars" id="l210"></div></div>
+<div><h3>Céu limpo, ℓ 80–130</h3><div class="bars" id="l80"></div></div>
+</div>
+<div class="g2" style="margin-top:14px">
+<div><h3>Contaminação não linear, ℓ 2–10</h3><div class="bars" id="nl210"></div></div>
+<div><h3>Leitura</h3><p>Até a regressão linear perde potência nas maiores escalas: 13% com dobras aleatórias e 9,5% com blocos, porque 16 combinações de mapas absorvem os modos mais longos do campo. A quadrática perde 20% e 14%. O boosting com dobras aleatórias é outro patamar: tira 80% em ℓ 2–10 e 8% em ℓ 80–130, com erro de F dez vezes maior que com blocos (6,1% contra 0,6%). Na família não linear, o linear deixa sistemática para trás (razão acima de 1). Nenhum método por pesos é neutro em ℓ &lt; 10: é aí que a função de transferência (I) e a projeção entram.</p></div>
+</div>
+<script id="lotejs" type="application/json">{"limpo|boost|aleatorias": [26, 0.1964, 0.0094, 0.9182, 0.001, 6.06], "limpo|boost|blocos_8": [19, 0.8698, 0.0257, 1.0004, 0.0001, 0.62], "limpo|grafo|blocos_8": [1, 0.9479, NaN, 1.0058, NaN, 4.23], "limpo|linear|aleatorias": [160, 0.8665, 0.0072, 0.9996, 0.0001, 1.11], "limpo|linear|blocos_8": [160, 0.9054, 0.0078, 1.0014, 0.0001, 1.38], "limpo|quadratica|aleatorias": [160, 0.7987, 0.0083, 0.9989, 0.0001, 1.55], "limpo|quadratica|blocos_8": [160, 0.8575, 0.0094, 1.0031, 0.0003, 1.93], "nao_linear|boost|aleatorias": [27, 0.1789, 0.0092, 0.917, 0.0011, 6.14], "nao_linear|boost|blocos_8": [18, 0.763, 0.0404, 1.0047, 0.001, 2.64], "nao_linear|grafo|blocos_8": [1, 0.982, NaN, 1.0141, NaN, 4.96], "nao_linear|linear|aleatorias": [160, 1.0703, 0.0146, 1.0068, 0.0004, 3.16], "nao_linear|linear|blocos_8": [160, 1.1173, 0.0149, 1.0088, 0.0004, 3.28], "nao_linear|quadratica|aleatorias": [160, 0.8251, 0.009, 1.0039, 0.0004, 2.19], "nao_linear|quadratica|blocos_8": [160, 0.8869, 0.0102, 1.0084, 0.0005, 2.48], "nao_local|boost|aleatorias": [25, 0.1943, 0.0113, 0.9165, 0.0009, 6.1], "nao_local|boost|blocos_8": [18, 0.9123, 0.0391, 1.0045, 0.0009, 2.46], "nao_local|grafo|blocos_8": [1, 0.9526, NaN, 1.007, NaN, 4.02], "nao_local|linear|aleatorias": [160, 0.8802, 0.0077, 1.0002, 0.0002, 1.31], "nao_local|linear|blocos_8": [160, 0.9188, 0.0082, 1.002, 0.0002, 1.56], "nao_local|quadratica|aleatorias": [160, 0.7989, 0.0082, 0.9995, 0.0002, 1.64], "nao_local|quadratica|blocos_8": [160, 0.858, 0.0093, 1.0037, 0.0004, 2.01]}</script>
+</section>
+
 <section id="exposicoes" hidden>
 <h2>Os 16 mapas deixam escapar o seeing das melhores exposições, mas cada mapa a mais custa sinal</h2>
 <div class="fig">
@@ -249,6 +263,33 @@ svg{max-width:100%;height:auto;display:block}
 </div>
 </section>
 
+<section id="campo" hidden>
+<h2>A variância separa intrusos de seleção; treinar em simulações não basta para evitar o vazamento</h2>
+<div class="g2">
+<div>
+<h3>G no nível do campo (Codex 4)</h3>
+<div class="fig">
+<div><b>−5,88%</b><span>viés de A na aditiva, só removendo a média</span></div>
+<div><b>−0,16%</b><span>com inferência conjunta do campo</span></div>
+<div><b>2,94%</b><span>intrusos estimados (injetado: 3%)</span></div>
+</div>
+<p>O modelo ajusta ao mesmo tempo o campo δ (lognormal), a completude F suave nos mapas e a fração de intrusos p, com Poisson e HMC em JAX. O que separa as duas populações é o segundo momento: intrusos mudam a média, mas não têm clustering.</p>
+<div class="eq" data-tex="\mathbb E\big[(y-\mu)^2-n/e^2\big]\approx A\,V\,(\mu-pG)^2"></div>
+<h3>Largura do intervalo de A frente à referência (limite 1,20)</h3>
+<div class="bars" id="largc4"></div>
+<p class="mut" style="font-size:13.5px;margin-top:8px">Se a completude é proibida de responder às estrelas, o modelo inventa 2,0% de intrusos num céu sem nenhum (ΔA = +0,043). Liberar corrige isso, mas alarga o intervalo. Saída: calibrar a pureza por fora, com os espectros do DESI (rodada 2).</p>
+</div>
+<div>
+<h3>H: estimador treinado só em simulações (Codex 5)</h3>
+<p>Erro de F (rms, %) frente à projeção linear de 16 mapas, nos 50 céus de validação (nside 64):</p>
+<div class="bars" id="errc5"></div>
+<p class="mut" style="font-size:13.5px;margin-top:8px">Escuro: projeção linear 16. Claro: H com prior largo.</p>
+<h3 style="margin-top:12px">Onde quebra</h3>
+<p>O contexto do estimador é calculado com as contagens do próprio céu, e elas contêm δ. Trocando os pesos entre céus com a mesma seleção, a dependência do próprio céu custa 0,31 σ em A na família linear, acima do orçamento de 0,2 σ, mesmo sem nunca ter visto δ real no treino. E uma sistemática fora da base (5%) é detectada sempre, mas fica com 4,5% de erro.</p>
+</div>
+</div>
+</section>
+
 <section id="correcoes" hidden>
 <h2>Erros encontrados no caminho, e como cada um foi resolvido</h2>
 <div class="scroll"><table class="stack"><thead><tr><th>O que estava errado</th><th>Quem achou</th><th>Efeito</th><th>Correção</th></tr></thead><tbody id="terros"></tbody></table></div>
@@ -263,7 +304,7 @@ svg{max-width:100%;height:auto;display:block}
 <script>
 {
 const $=i=>document.getElementById(i);
-const abas=[["panorama","Panorama"],["problema","O problema"],["dados","Dados"],["metodos","Métodos"],["reais","Dados reais"],["vazamento","Vazamento"],["conjunta","Inferência conjunta"],["agora","Rodando agora"],["plano","Planejado"],["exposicoes","Exposições e população"],["correcoes","Erros e correções"]];
+const abas=[["panorama","Panorama"],["problema","O problema"],["dados","Dados"],["metodos","Métodos"],["reais","Dados reais"],["vazamento","Vazamento"],["conjunta","Inferência conjunta"],["agora","Rodando agora"],["plano","Planejado"],["lote","Lote de céus"],["exposicoes","Exposições e população"],["campo","Campo e simulações"],["correcoes","Erros e correções"]];
 const ST={feito:["feito","Feito"],rodando:["rodando","Rodando"],plan:["plan","Planejado"],cai:["cai","Descartado"]};
 const tag=s=>`<span class="tag ${ST[s][0]}">${ST[s][1]}</span>`;
 
@@ -289,6 +330,8 @@ barras("chi",[["Linear público",764,"b2"],["Linear",1353.5],["",1383.6,"b2"],["
 barras("cl80",[["Sem peso",2.19],["Linear",2.19],["Quadrática",2.19],["GAM",2.17],["",2.20,"b2"],["Rede",2.12],["",2.19,"b2"],["Boosting",2.01,"c"],["",2.20,"b2"]],2.3,v=>br(v));
 barras("nulo",[["ℓ 2–9",.205,"c"],["",.879,"b2"],["ℓ 10–19",.493,"c"],["",.999,"b2"],["ℓ 20–49",.773,"c"],["",1.007,"b2"],["ℓ 50–79",.864,"c"],["",1.001,"b2"],["ℓ 80–129",.931,"c"],["",1.0,"b2"]],1.05,v=>v.toFixed(3).replace(".",","));
 barras("custoext",[["Linear",8.65],["",14.49,"b2"],["GAM",16.55],["",25.88,"b2"],["Boosting",8.07],["",9.24,"b2"]],30,v=>br(v)+"%");
+barras("largc4",[["Nside 64, restrito",1.218,"c"],["Nside 128, restrito",1.329,"c"],["Nside 64, estrelas livres",1.674,"c"],["Limite",1.2]],1.8,v=>v.toFixed(2).replace(".",","));
+barras("errc5",[["Linear",1.124],["",1.251,"b2"],["Não linear",2.658],["",0.830,"b2"],["Halo",1.313],["",0.660,"b2"],["Degrau",1.366],["",0.577,"b2"],["Aditiva",1.093],["",0.375,"b2"]],2.8,v=>br(v)+"%");
 barras("custo",[["Projeção",.15],["Prior 16 mapas",.12],["Prior 3 mapas",.02],["Peso pixel",.64,"b2"],["Peso bloco 8",.59,"b2"]],.7,v=>"+"+br(v)+"%");
 
 $("tvies").innerHTML=[["Gaussiana",-1.6,-1.5,5.5],["Lognormal limpa",-4.3,-4.4,2.2],["Linear",29.4,.5,2.0],["Não linear",90.5,4.0,19.6],["Halo estelar",68.8,-9.3,8.5],["Degrau",20.4,-2.8,3.5],["Aditiva",-52.6,-63.1,-59.7]].map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(v=>`<td class="n" style="${Math.abs(v)>15?"color:var(--coral);font-weight:700":""}">${br(v)}</td>`).join("")}</tr>`).join("");
@@ -302,8 +345,8 @@ $("lmet").innerHTML=[
 ["D","Validação blocada","feito","Dobras por pixel, blocos (nside 4/8/16) e regiões; decisiva para o vazamento."],
 ["E","Rede em grafo", "rodando","Convolução de Chebyshev nos vizinhos HEALPix (estilo DeepSphere), na GPU L4. Primeiro resultado atrás do GAM."],
 ["F","Por exposição", "plan","Os resumos das exposições trazem informação (seeing P10), mas o modelo completo ainda não se justifica: transferir entre regiões falha."],
-["G","Inferência conjunta","rodando","Linear: feita (projeção custa 0,15%). No nível do campo, com pureza e Poisson: desafio do Codex 4."],
-["H","Treino em simulações","rodando","Estimador que só vê o F verdadeiro de céus simulados: não tem como aprender δ real (Codex 5, depois A100)."],
+["G","Inferência conjunta","rodando","Linear: projeção custa 0,15%. No nível do campo, a variância separa intrusos: viés da aditiva de −5,9% para −0,16%. Falta largura e pureza calibrada (Codex 4, rodada 2)."],
+["H","Treino em simulações","rodando","Melhor F em 4 de 5 famílias, mas o vazamento volta pelo contexto (−0,31σ na linear). Rodada 2: tirar δ do contexto e calibrar (Codex 5)."],
 ["I","Função de transferência","plan","Medir R_ℓ em céus e corrigir o espectro pelo que o método remove. Sai do lote do Colab."],
 ["J","Destilação simbólica","cai","PySR para fórmula fechada de F. Cortado: uma fórmula simples pode copiar um peso enviesado."],
 ["K","Cruzamento com lente do CMB","plan","Teste independente de sistemáticas; não repõe o sinal removido."],
@@ -314,8 +357,8 @@ $("frentes").innerHTML=[
 ["Colab: lote de céus","4 sessões (3 CPU com 8 núcleos e a L4)","160 céus × 3 famílias × 3 métodos × 2 geometrias. Mede potência removida, erro de F, χ² e o oráculo (corrigir pelo F verdadeiro) em cada céu. As tarefas caras (boosting com dobras aleatórias, ~6 min cada) estão divididas entre as máquinas; um vigia acompanha a cada 15 min.","~2,5 h"],
 ["Colab: GPU L4","rede em grafo e rede em lote","Rede em grafo nos dados reais concluída nas duas geometrias. Agora: 10 céus com blocos nas 3 famílias, teste nulo com dobras aleatórias em 5 céus limpos e, depois, a rede comum com as 5 dobras juntas em 60 céus.","em curso"],
 ["Codex 2","seeing, projeção e população","Seleção cega dos mapas de seeing, projeção com 18 mapas, injeção de seleção pelo seeing nos céus, coeficientes por região com prior hierárquico e a mudança de população como termo do espectro.","rodada 4"],
-["Codex 4","campo contra a aditiva","Inferência conjunta no nível do campo: δ lognormal, F suave nos mapas e pureza p(s) com Poisson e HMC em JAX. Critérios: viés < 0,2σ inclusive na aditiva, cobertura 55–80%, custo < 20%.","desafio"],
-["Codex 5","treino em simulações (H)","Codificador do céu (Deep Sets) + cabeça por pixel, treinado em milhares de pares (δ, F aleatória). Teste: generalizar para as 5 famílias fora do prior. Nside 64 aqui; nside 256 na A100.","desafio"],
+["Codex 4","pureza calibrada e GPU","Calibrar a pureza com os 153 mil espectros do DESI, ajustar os 4 bins de redshift juntos, preparar o script de HMC para a A100 e aplicar aos dados reais.","rodada 2"],
+["Codex 5","tirar δ do contexto (H + I)","Estimar a sistemática numa parte do céu e aplicar na outra, remover do contexto o que o sinal prevê, treino invariante a δ, calibração do resíduo e os mapas de seeing na base. A100 só se passar em nside 64.","rodada 2"],
 ["Claude","coordenação","Revisar cada relatório antes de aceitar, consolidar as tabelas, rodar o Colab e manter esta página.","contínuo"]
 ].map(f=>`<div class="box"><h3 style="display:flex;justify-content:space-between;gap:8px"><span>${f[0]}</span><span class="tag rodando">${f[3]}</span></h3><p class="mut" style="margin:0 0 4px;font-size:14px">${f[1]}</p><p style="font-size:14.5px;margin:0">${f[2]}</p></div>`).join("");
 
@@ -338,6 +381,11 @@ $("terros").innerHTML=[
 ["Lançamento no Colab quebrado (aspas e pkill)","Claude","Duas relançadas perdidas","Trabalhador único em Python, idempotente"]
 ].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("");
 
+{const L=JSON.parse(document.getElementById("lotejs").textContent);
+const nomes={linear:"Linear",quadratica:"Quadrática",boost:"Boosting",grafo:"Rede em grafo",rede:"Rede"};
+const lin=(fam,i,j)=>["linear","quadratica","boost","grafo","rede"].flatMap(m=>["aleatorias","blocos_8"].map(g=>{const v=L[fam+"|"+m+"|"+g];if(!v||v[0]<2)return null;return [`${g==="aleatorias"?nomes[m]:""} (${v[0]})`,v[i],g==="aleatorias"?"c":"b2",v[j]]}).filter(Boolean));
+const bl=(id,rows,max)=>{document.getElementById(id).innerHTML=rows.map(([r,v,c,e])=>`<span>${r}</span><div class="track"><div class="bar ${c}" style="width:${Math.min(100,100*v/max)}%"></div></div><span style="font-variant-numeric:tabular-nums">${v.toFixed(3).replace(".",",")} ± ${e.toFixed(3).replace(".",",")}</span>`).join("")};
+bl("l210",lin("limpo",1,2),1.2);bl("l80",lin("limpo",3,4),1.05);bl("nl210",lin("nao_linear",1,2),1.2);}
 const grade=(g,x0,bloco)=>{let s="";for(let i=0;i<10;i++)for(let j=0;j<10;j++){const t=bloco?((i<5&&j<5)||(i>=5&&j>=5&&i<8&&j<8)):((i*7+j*3)%5===0);s+=`<rect x="${x0+j*17}" y="${28+i*17}" width="15" height="15" rx="2" fill="${t?"var(--coral)":"var(--azul)"}"/>`}$(g).innerHTML=s};
 grade("gradeA",20,false);grade("gradeB",260,true);
 
