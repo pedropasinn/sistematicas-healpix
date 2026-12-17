@@ -55,10 +55,15 @@ def ruido(seed):
     return a
 
 
-def campos(t,i,g,validar):
+def inovacoes(i):
     # C1 usa spawn(2+5)[0]. As outras inovações são fluxos distintos.
     seeds=np.random.SeedSequence(i).spawn(10)
-    a=[ruido(seeds[j]) for j in (0,7,8,9)]
+    return [ruido(seeds[j]) for j in (0,7,8,9)]
+
+
+def campos(t,i,g,validar,a=None):
+    if a is None:
+        a=inovacoes(i)
     for b in range(4):
         if b==0 and validar:
             yield None
@@ -72,10 +77,11 @@ def campos(t,i,g,validar):
 
 def teoria(f):
     with np.load(OUT/f"teoria_{f}.npz") as z:
-        return dict(L=z["L"],var=((2*np.arange(768)+1)/(4*np.pi))@z["G"].diagonal(axis1=1,axis2=2))
+        # Re e Im independentes têm variância 1. m=0 já ganhou sqrt(2) em ruido().
+        return dict(L=z["L"]/np.sqrt(2.),var=((2*np.arange(768)+1)/(4*np.pi))@z["G"].diagonal(axis1=1,axis2=2))
 
 
-def realizacao(t,fatores,geo,i,f,teste):
+def realizacao(t,fatores,geo,i,f,teste,a0):
     from src.seeing.injecao import injetar
     fam=FAMILIAS if teste else ["limpo"]
     nativo=t["fpix"]
@@ -86,7 +92,7 @@ def realizacao(t,fatores,geo,i,f,teste):
     out=np.zeros((len(fam),n,4))
     def soma(v):
         return np.bincount(j,v,minlength=n)
-    for b,d in enumerate(campos(t,i,t["teo"][f],teste)):
+    for b,d in enumerate(campos(t,i,t["teo"][f],teste,a0)):
         base=t["taxa"][b]*nativo
         if teste and b==0:
             with np.load(OUT/f"nativo_{f}/mock_{i}.npz") as g:

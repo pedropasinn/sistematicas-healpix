@@ -84,14 +84,14 @@ def avaliar(d):
 
 def main():
     reais="--dados" in sys.argv
-    cal=np.stack([np.load(OUT/f"bandas/{i}.npy") for i in CAL])
+    cal=np.stack([np.load(OUT/f"bandas_v2/{i}.npy") for i in CAL])
     if reais:
         gate=pd.read_csv(OUT/"veredito.csv")
-        df=aplicar(cal,np.load(OUT/"bandas/dados.npy"),True)
+        df=aplicar(cal,np.load(OUT/"bandas_v2/dados.npy"),True)
         df=df.merge(gate[["ns","metodo","bins","aprovado"]],on=["ns","metodo","bins"],validate="one_to_one")
         df.to_csv(OUT/"dados.csv",index=False)
     else:
-        vet=np.stack([np.load(OUT/f"bandas/{i}.npy") for i in VAL])
+        vet=np.stack([np.load(OUT/f"bandas_v2/{i}.npy") for i in VAL])
         df=aplicar(cal,vet,False)
         df.to_csv(OUT/"estimativas.csv",index=False)
         avaliar(df)

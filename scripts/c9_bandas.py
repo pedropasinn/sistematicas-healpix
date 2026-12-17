@@ -16,7 +16,7 @@ def main():
     t=preparar()
     geo=geometrias(t)
     bs={ns:Bandas(geo[ns],t["taxa"]) for ns in NS}
-    pasta=OUT/"bandas"
+    pasta=OUT/"bandas_v2"
     pasta.mkdir(exist_ok=True)
     if args.lote=="dados":
         r=geo[64]
@@ -32,7 +32,7 @@ def main():
             arq=pasta/f"{i}.npy"
             if arq.exists():
                 continue
-            origem=OUT/"ceus"/arq.name
+            origem=OUT/"ceus_v2"/arq.name
             if args.lote=="prontos" and not origem.exists():
                 continue
             s=estatisticas(bs,np.load(origem))
