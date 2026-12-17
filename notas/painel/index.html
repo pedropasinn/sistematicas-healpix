@@ -90,7 +90,7 @@ svg{max-width:100%;height:auto;display:block}
 </figure>
 <div class="g3">
 <div class="box"><h3>Já feito</h3><p>Leitura do paper (SYSNet, rede feedforward), pesquisa de abordagens, plano com 14 métodos, dados públicos baixados, métodos A, A′, B, C e E nos dados reais, 1.500 céus simulados, teste de vazamento e inferência conjunta linear.</p></div>
-<div class="box"><h3>Rodando agora</h3><p>Lote de 160 céus × todos os métodos em 4 sessões do Colab; exposições e população (Codex 2); inferência no nível do campo contra a contaminação aditiva (Codex 4); estimador treinado só em simulações (Codex 5).</p></div>
+<div class="box"><h3>Rodando agora</h3><p>Lote de 160 céus × todos os métodos em 4 sessões do Colab; seeing, projeção com 18 mapas e população (Codex 2); inferência no nível do campo contra a contaminação aditiva (Codex 4); estimador treinado só em simulações (Codex 5).</p></div>
 <div class="box"><h3>Planejado</h3><p>Escala nativa na A100 (H e G), função de transferência por escala, modelo por exposição se houver ganho, e adaptar o pipeline aos dados do Mateus quando ele responder.</p></div>
 </div>
 </section>
@@ -153,7 +153,7 @@ svg{max-width:100%;height:auto;display:block}
 <p class="mut" style="font-size:13.5px">Sistemáticas pouco agem nessas escalas. Queda aqui é suspeita de sinal removido. Sem peso: 2,19 × 10⁻⁵.</p>
 <div class="bars" id="cl80"></div>
 <h3 style="margin-top:14px">Leitura</h3>
-<p>O boosting com pixels aleatórios derruba o χ² para 21, abaixo do que o ruído permitiria, e tira 8% da potência em ℓ 80–130. Com blocos, o χ² sobe para 675 e a potência volta ao valor sem peso. O GAM é o mais estável: limpa quase tanto quanto a rede nas duas geometrias e não mexe na potência de pequena escala. A rede em grafo, com blocos, ficou atrás do GAM.</p>
+<p>O boosting com pixels aleatórios derruba o χ² para 21, abaixo do que o ruído permitiria, e tira 8% da potência em ℓ 80–130. Com blocos, o χ² sobe para 675 e a potência volta ao valor sem peso. O GAM é o mais estável: limpa quase tanto quanto a rede nas duas geometrias e não mexe na potência de pequena escala. A rede em grafo repete o padrão: com dobras aleatórias derruba o χ² para 457 e remove ~98% da potência em ℓ 2–4; com blocos fica atrás do GAM.</p>
 </div>
 </div>
 </section>
@@ -223,6 +223,32 @@ svg{max-width:100%;height:auto;display:block}
 <div class="passos" id="passos"></div>
 </section>
 
+<section id="exposicoes" hidden>
+<h2>Os 16 mapas deixam escapar o seeing das melhores exposições, mas cada mapa a mais custa sinal</h2>
+<div class="fig">
+<div><b>~2.300</b><span>χ² residual no P10 de seeing r e z depois do GAM com 16 mapas</span></div>
+<div><b>87%</b><span>do ganho das 30 entradas extras vem só desses 2 mapas</span></div>
+<div><b>+10%</b><span>densidade entre os extremos do P10 de seeing z</span></div>
+<div><b>−1,44 pp</b><span>na fração de galáxias fracas, que nenhum peso corrige</span></div>
+</div>
+<div class="g2">
+<div>
+<h3>Potência removida de céus limpos em ℓ 2–9 (10 céus, blocos 8)</h3>
+<div class="bars" id="custoext"></div>
+<p class="mut" style="font-size:13.5px;margin-top:8px">Escuro: 16 mapas. Claro: 46 entradas (16 + 30 resumos das exposições). Mais entradas, impressão digital da posição mais fina, mais sinal removido.</p>
+<h3 style="margin-top:12px">Transferência entre regiões falha</h3>
+<p>Em profundidade r, 97,5% da área de DECaLS e 98,4% da de DES ficam fora da faixa do treino da outra região. Treinar em DES e prever DECaLS com 46 entradas gera F de 0,05 a 4,3: extrapolação pura. Por isso o modelo por exposição completo (F) fica em espera.</p>
+</div>
+<div>
+<h3>Mudança de população</h3>
+<p>Com o P10 de seeing z, a densidade sobe de 77,95 para 86,34 por deg², mas só 35% do acréscimo é de galáxias fracas: a fração fraca cai de 49,6% para 48,2%. Os pesos zeram a tendência de densidade (GAM 46: +0,03%) e deixam a composição intacta (−1,43 pp). Pela calibração com 153 mil espectros, isso muda o n(z) local e desloca C₁₀₀ em −0,49 ± 0,21%.</p>
+<div class="eq" data-tex="\Delta\ln\rho=\Delta\ln B-\Delta\ln b,\qquad b=B/\rho\ \text{(fração brilhante)}"></div>
+<h3>Decisão</h3>
+<p>Testar os dois mapas de seeing de forma cega e dentro da projeção, injetar essa seleção nos céus e tratar a população como termo de espectro marginalizado: é a rodada 4 do Codex 2.</p>
+</div>
+</div>
+</section>
+
 <section id="correcoes" hidden>
 <h2>Erros encontrados no caminho, e como cada um foi resolvido</h2>
 <div class="scroll"><table class="stack"><thead><tr><th>O que estava errado</th><th>Quem achou</th><th>Efeito</th><th>Correção</th></tr></thead><tbody id="terros"></tbody></table></div>
@@ -237,7 +263,7 @@ svg{max-width:100%;height:auto;display:block}
 <script>
 {
 const $=i=>document.getElementById(i);
-const abas=[["panorama","Panorama"],["problema","O problema"],["dados","Dados"],["metodos","Métodos"],["reais","Dados reais"],["vazamento","Vazamento"],["conjunta","Inferência conjunta"],["agora","Rodando agora"],["plano","Planejado"],["correcoes","Erros e correções"]];
+const abas=[["panorama","Panorama"],["problema","O problema"],["dados","Dados"],["metodos","Métodos"],["reais","Dados reais"],["vazamento","Vazamento"],["conjunta","Inferência conjunta"],["agora","Rodando agora"],["plano","Planejado"],["exposicoes","Exposições e população"],["correcoes","Erros e correções"]];
 const ST={feito:["feito","Feito"],rodando:["rodando","Rodando"],plan:["plan","Planejado"],cai:["cai","Descartado"]};
 const tag=s=>`<span class="tag ${ST[s][0]}">${ST[s][1]}</span>`;
 
@@ -259,9 +285,10 @@ const br=x=>x.toLocaleString("pt-BR",{maximumFractionDigits:2});
 
 barras("regioes",[["DECaLS",178508],["DES",96259],["Norte",96570]],178508,v=>v.toLocaleString("pt-BR"));
 
-barras("chi",[["Linear público",764,"b2"],["Linear",1353.5],["",1383.6,"b2"],["Quadrática",725.8],["",755.9,"b2"],["GAM",323.2],["",359.5,"b2"],["Rede",332.3],["",738.1,"b2"],["Boosting",20.7,"c"],["",674.6,"b2"],["Rede em grafo",1014.8,"b2"]],1400,v=>br(Math.round(v)));
+barras("chi",[["Linear público",764,"b2"],["Linear",1353.5],["",1383.6,"b2"],["Quadrática",725.8],["",755.9,"b2"],["GAM",323.2],["",359.5,"b2"],["Rede",332.3],["",738.1,"b2"],["Boosting",20.7,"c"],["",674.6,"b2"],["Rede em grafo",457.2,"c"],["",1014.8,"b2"]],1400,v=>br(Math.round(v)));
 barras("cl80",[["Sem peso",2.19],["Linear",2.19],["Quadrática",2.19],["GAM",2.17],["",2.20,"b2"],["Rede",2.12],["",2.19,"b2"],["Boosting",2.01,"c"],["",2.20,"b2"]],2.3,v=>br(v));
 barras("nulo",[["ℓ 2–9",.205,"c"],["",.879,"b2"],["ℓ 10–19",.493,"c"],["",.999,"b2"],["ℓ 20–49",.773,"c"],["",1.007,"b2"],["ℓ 50–79",.864,"c"],["",1.001,"b2"],["ℓ 80–129",.931,"c"],["",1.0,"b2"]],1.05,v=>v.toFixed(3).replace(".",","));
+barras("custoext",[["Linear",8.65],["",14.49,"b2"],["GAM",16.55],["",25.88,"b2"],["Boosting",8.07],["",9.24,"b2"]],30,v=>br(v)+"%");
 barras("custo",[["Projeção",.15],["Prior 16 mapas",.12],["Prior 3 mapas",.02],["Peso pixel",.64,"b2"],["Peso bloco 8",.59,"b2"]],.7,v=>"+"+br(v)+"%");
 
 $("tvies").innerHTML=[["Gaussiana",-1.6,-1.5,5.5],["Lognormal limpa",-4.3,-4.4,2.2],["Linear",29.4,.5,2.0],["Não linear",90.5,4.0,19.6],["Halo estelar",68.8,-9.3,8.5],["Degrau",20.4,-2.8,3.5],["Aditiva",-52.6,-63.1,-59.7]].map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(v=>`<td class="n" style="${Math.abs(v)>15?"color:var(--coral);font-weight:700":""}">${br(v)}</td>`).join("")}</tr>`).join("");
@@ -274,19 +301,19 @@ $("lmet").innerHTML=[
 ["C","Rede (SYSNet)", "feito","MLP 20-20-20, Poisson, parada antecipada. Versão em lote na GPU com as 5 dobras juntas."],
 ["D","Validação blocada","feito","Dobras por pixel, blocos (nside 4/8/16) e regiões; decisiva para o vazamento."],
 ["E","Rede em grafo", "rodando","Convolução de Chebyshev nos vizinhos HEALPix (estilo DeepSphere), na GPU L4. Primeiro resultado atrás do GAM."],
-["F","Por exposição", "rodando","Deep Sets sobre as exposições de cada pixel. Antes: testar se os resumos das exposições ajudam (Codex 2)."],
+["F","Por exposição", "plan","Os resumos das exposições trazem informação (seeing P10), mas o modelo completo ainda não se justifica: transferir entre regiões falha."],
 ["G","Inferência conjunta","rodando","Linear: feita (projeção custa 0,15%). No nível do campo, com pureza e Poisson: desafio do Codex 4."],
 ["H","Treino em simulações","rodando","Estimador que só vê o F verdadeiro de céus simulados: não tem como aprender δ real (Codex 5, depois A100)."],
 ["I","Função de transferência","plan","Medir R_ℓ em céus e corrigir o espectro pelo que o método remove. Sai do lote do Colab."],
 ["J","Destilação simbólica","cai","PySR para fórmula fechada de F. Cortado: uma fórmula simples pode copiar um peso enviesado."],
 ["K","Cruzamento com lente do CMB","plan","Teste independente de sistemáticas; não repõe o sinal removido."],
-["L","Mudança de população","rodando","A composição da amostra muda com a profundidade? Isso nenhum peso conserta (Codex 2)."]
+["L","Mudança de população","feito","Fração de galáxias fracas muda −1,44 pp com o seeing; ~−0,5% em C₁₀₀ via n(z). Nenhum peso conserta; vira termo marginalizado (Codex 2, rodada 4)."]
 ].map(m=>`<div class="box"><h3><span>${m[0]} · ${m[1]}</span>${tag(m[2])}</h3><p>${m[3]}</p></div>`).join("");
 
 $("frentes").innerHTML=[
-["Colab: lote de céus","4 sessões (3 CPU com 8 núcleos e a L4)","160 céus × 3 famílias × 3 métodos × 2 geometrias. Mede potência removida, erro de F, χ² e o oráculo (corrigir pelo F verdadeiro) em cada céu. As tarefas caras (boosting com dobras aleatórias, 377 s cada) foram divididas entre as máquinas.","~1,5 h"],
-["Colab: GPU L4","rede em grafo e rede em lote","Rede em grafo nos dados reais (blocos feito, aleatórias rodando) e em 20 céus; depois a rede comum com as 5 dobras treinadas juntas.","em curso"],
-["Codex 2","exposições e população","Entradas extras a partir dos 6,4 milhões de CCDs (quantis de seeing e profundidade, visitas, exposições ruins) só no sul; e o teste de mudança de população com o catálogo de LRG.","rodada 3"],
+["Colab: lote de céus","4 sessões (3 CPU com 8 núcleos e a L4)","160 céus × 3 famílias × 3 métodos × 2 geometrias. Mede potência removida, erro de F, χ² e o oráculo (corrigir pelo F verdadeiro) em cada céu. As tarefas caras (boosting com dobras aleatórias, ~6 min cada) estão divididas entre as máquinas; um vigia acompanha a cada 15 min.","~2,5 h"],
+["Colab: GPU L4","rede em grafo e rede em lote","Rede em grafo nos dados reais concluída nas duas geometrias. Agora: 10 céus com blocos nas 3 famílias, teste nulo com dobras aleatórias em 5 céus limpos e, depois, a rede comum com as 5 dobras juntas em 60 céus.","em curso"],
+["Codex 2","seeing, projeção e população","Seleção cega dos mapas de seeing, projeção com 18 mapas, injeção de seleção pelo seeing nos céus, coeficientes por região com prior hierárquico e a mudança de população como termo do espectro.","rodada 4"],
 ["Codex 4","campo contra a aditiva","Inferência conjunta no nível do campo: δ lognormal, F suave nos mapas e pureza p(s) com Poisson e HMC em JAX. Critérios: viés < 0,2σ inclusive na aditiva, cobertura 55–80%, custo < 20%.","desafio"],
 ["Codex 5","treino em simulações (H)","Codificador do céu (Deep Sets) + cabeça por pixel, treinado em milhares de pares (δ, F aleatória). Teste: generalizar para as 5 famílias fora do prior. Nside 64 aqui; nside 256 na A100.","desafio"],
 ["Claude","coordenação","Revisar cada relatório antes de aceitar, consolidar as tabelas, rodar o Colab e manter esta página.","contínuo"]
