@@ -13,6 +13,9 @@ def previsoes(x,f,y,reg,tr,te):
     """Perfil da média separado por origem. Desvios por região com N(0,tau²)."""
     p = x.shape[1]
     sd = x[tr].std(0)
+    if p>16:
+        # Os zeros do Norte indicam ausência de cobertura e não entram na escala.
+        sd[16:] = x[tr & (reg!="norte"),16:].std(0)
     sd[sd==0]=1
     regs = sorted(set(reg[tr]))
     est = {}
@@ -54,7 +57,7 @@ def previsoes(x,f,y,reg,tr,te):
         yield "sem_prior",np.maximum(1+teste@coef,.05),coef[:,0]
 
 
-def medir(t, m, y, x, pred, info, bins, bruto):
+def medir(t, m, y, pred, info, bins, bruto):
     f,h,n = t["fpix"][m],t["hpix"][m],y[m]
     pred /= np.average(pred,axis=0,weights=f)
     w = 1/pred
@@ -94,7 +97,7 @@ def main():
         d[ix] = d[m&ix][0]
     x = np.zeros((len(f),46))
     x[:,:16] = t["s"]
-    x[m,16:] = t["x"][:,16:]-np.average(t["x"][:,16:],axis=0,weights=f[m])
+    x[m,16:] = t["x"][:,16:]
     ys=[t["n"]]
     for i in range(10):
         with np.load(V.MOCKS/f"mock_{i:04d}.npz") as g:
@@ -128,7 +131,7 @@ def main():
                 blocos = {}
                 for k,v in pred.items():
                     assert np.isfinite(v).all()
-                    row,b,a = medir(t,te,y,x,v,dict(**base,prior=k),bins,bruto)
+                    row,b,a = medir(t,te,y,v,dict(**base,prior=k),bins,bruto)
                     blocos[k]=b
                     delta = b-blocos["comum"]
                     row["dif_comum"] = delta.sum()
