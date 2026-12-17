@@ -81,7 +81,7 @@ def energia(y,a,p,n,fix):
 def criar(bloco,modelo,prior,passos):
     """Um único scan compilado no acelerador. Trajetórias independentes por coluna."""
     @jax.jit
-    def executar(estado,fix,n,h0,mu,sd):
+    def executar(estado,fix,n,h0,mu,sd,estabilizar=False):
         d,dt,L,e,g,v,pg,gg,r,b0,s0,vref,diag=fix
         alpha = (len(e)-1)/2
         massa = jax.lax.rsqrt(diag+.5*(n+e))
@@ -106,6 +106,7 @@ def criar(bloco,modelo,prior,passos):
             ratio = u-u1+.5*j.sum(vel**2-w**2,axis=0)
             ay = j.log(un[1])<ratio
             y = j.where(ay,yp,y)
+            inicial=(y,a,p)
             t = j.exp(y-v)+g*p
             # Escala global e translação. O jacobiano de (y,a) vale exp((N+2)h).
             def mover(y,a,p,t,pp,h,logq,u):
@@ -152,6 +153,7 @@ def criar(bloco,modelo,prior,passos):
             aa=.5*(q-r)/jr.gamma(kg,alpha,shape=a.shape)
             ac=(j.log(un[7])<-.5*r*(aa+1/aa-a-1/a))&(aa>.25)&(aa<4)
             a=j.where(ac,aa,a)
+            y,a,p=(j.where(estabilizar,b,c) for b,c in zip(inicial,(y,a,p)))
             borda=(1-j.abs(b0@(y+(a-1)*v)))/j.sqrt(a*s0)
             tr=j.stack([j.expm1(vref*a)/j.expm1(vref),p,a,ay,ap,aj,ae,ac,ratio,borda],axis=1)
             return (y,a,p,key),tr
@@ -191,7 +193,7 @@ def executar(args,ns):
                 raise ValueError('Prior inválido')
             cfg=json.dumps(dict(ns=ns,fam=fam,i=i,sha=sha,prior=args.prior,mu=mu,sd=sd,
                 modelo=args.modelo,passo=passo,seed=args.seed,cadeias=args.cadeias,
-                aquecimento=args.aquecimento,retidos=args.retidos,bloco=args.bloco,versao=1))
+                aquecimento=args.aquecimento,retidos=args.retidos,bloco=args.bloco,versao=2))
             if path.exists():
                 with np.load(path) as res:
                     assert str(res['config'])==cfg and res['tr'].shape==(args.retidos,args.cadeias,len(COLS)),path
@@ -219,7 +221,7 @@ def executar(args,ns):
             total=(args.retidos+args.aquecimento)//args.bloco
             for k in range(len(hist),total):
                 inicio=time.monotonic()
-                estado,tr=kernel(estado,fix,n,passo*(.60 if k==0 else 1.),mu,sd)
+                estado,tr=kernel(estado,fix,n,passo*(.60 if k==0 else 1.),mu,sd,k<max(1,args.aquecimento//args.bloco//4))
                 tr=np.asarray(tr)
                 if not np.isfinite(tr).all() or tr[:,:,9].min()<10:
                     raise ValueError(f'Trajetória inválida ou intercepto na borda em {path}')
