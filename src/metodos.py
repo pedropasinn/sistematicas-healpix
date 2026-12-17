@@ -150,3 +150,92 @@ def prever_fora_da_dobra(metodo, n, fpix, s, dobras, sementes=(0,), **opcoes):
             prev.append(f(s[te]))
         F[te] = np.mean(prev, axis=0)
     return normalizar(F, fpix)
+
+
+# ------------------------------------------- C em lote: as K dobras treinadas juntas (GPU)
+
+def prever_rede_lote(n, fpix, s, dobras, semente=0, camadas=(20, 20, 20), lr=1e-3, lote=4096,
+                     epocas=300, paciencia=15, l2=1e-5):
+    """Mesmo modelo, otimizador e parada de `ajustar_rede`, mas as K redes (uma por dobra) são
+    treinadas em paralelo como pesos empilhados (K, entrada, saída): na GPU sai ~K vezes mais
+    rápido. Adam e weight decay agem elemento a elemento, então cada dobra evolui como se
+    estivesse sozinha; a dobra que esgota a paciência fica congelada no melhor estado.
+    Diferença: por época cada dobra dá o mesmo número de passos (o da menor dobra de treino)."""
+    import torch
+    torch.manual_seed(semente)
+    disp = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    K = int(dobras.max()) + 1
+    T = lambda a: torch.tensor(np.asarray(a), dtype=torch.float32, device=disp)
+    te = [dobras == k for k in range(K)]
+    va = [dobras == (k + 1) % K for k in range(K)]
+    tr = [~(te[k] | va[k]) for k in range(K)]
+    X = []
+    for k in range(K):
+        mu, sd = s[tr[k]].mean(0), s[tr[k]].std(0)
+        sd[sd == 0] = 1.0
+        X.append((s - mu) / sd)
+    X = T(np.stack(X))                                            # K × N × d
+    N = T(n)
+    E = T(np.stack([nbar(n[tr[k]], fpix[tr[k]]) * fpix for k in range(K)]))   # K × N
+    dims = [s.shape[1], *camadas, 1]
+    W, B = [], []
+    for a, b in zip(dims[:-1], dims[1:]):                         # inicialização do nn.Linear
+        lim = 1 / np.sqrt(a)
+        W.append(torch.empty(K, a, b, device=disp).uniform_(-lim, lim).requires_grad_())
+        B.append(torch.empty(K, 1, b, device=disp).uniform_(-lim, lim).requires_grad_())
+    opt = torch.optim.Adam(W + B, lr=lr, weight_decay=l2)
+
+    def rede(x):                                                  # x: K × m × d
+        for i, (w, b) in enumerate(zip(W, B)):
+            x = torch.baddbmm(b, x, w)
+            x = torch.relu(x) if i < len(W) - 1 else torch.nn.functional.softplus(x)
+        return x.squeeze(2)
+
+    def perda_por_dobra(idx):                                     # idx: K × m
+        x = torch.gather(X, 1, idx[..., None].expand(-1, -1, X.shape[2]))
+        lam = torch.gather(E, 1, idx) * rede(x) + 1e-8
+        return (lam - N[idx] * torch.log(lam)).mean(1)
+
+    itr = [T(np.flatnonzero(t)).long() for t in tr]
+    iva = [T(np.flatnonzero(v)).long() for v in va]
+    mtr = min(len(i) for i in itr)
+    Lv = max(len(i) for i in iva)                                 # validação com enchimento + máscara
+    ival = torch.stack([torch.cat([i, i[:1].repeat(Lv - len(i))]) for i in iva])
+    mval = torch.stack([(torch.arange(Lv, device=disp) < len(i)).float() for i in iva])
+    melhor = np.full(K, np.inf)
+    espera = np.zeros(K, int)
+    ativo = np.ones(K, bool)
+    estado = [None] * K
+    for _ in range(epocas):
+        perm = torch.stack([i[torch.randperm(len(i), device=disp)[:mtr]] for i in itr])
+        mascara = T(ativo)[:, None]
+        for j in range(0, mtr, lote):
+            opt.zero_grad()
+            (perda_por_dobra(perm[:, j:j + lote]).mul(mascara[:, 0]).sum()).backward()
+            for p in W + B:                                       # dobras paradas não andam
+                p.grad.mul_(mascara.view(K, *([1] * (p.dim() - 1))))
+            opt.step()
+        with torch.no_grad():                                     # validação na dobra inteira
+            x = torch.gather(X, 1, ival[..., None].expand(-1, -1, X.shape[2]))
+            lam = torch.gather(E, 1, ival) * rede(x) + 1e-8
+            lv = (((lam - N[ival] * torch.log(lam)) * mval).sum(1) / mval.sum(1)).tolist()
+        for k in range(K):
+            if not ativo[k]:
+                continue
+            if lv[k] < melhor[k] - 1e-6:
+                melhor[k], espera[k] = lv[k], 0
+                estado[k] = [p[k].detach().clone() for p in W + B]
+            else:
+                espera[k] += 1
+                ativo[k] = espera[k] < paciencia
+        if not ativo.any():
+            break
+    with torch.no_grad():
+        for k in range(K):
+            for p, v in zip(W + B, estado[k]):
+                p[k] = v
+        out = rede(X).cpu().numpy()
+    F = np.zeros(len(n))
+    for k in range(K):
+        F[te[k]] = out[k][te[k]]
+    return normalizar(F, fpix)

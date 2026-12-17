@@ -66,7 +66,10 @@ def tarefa(args):
     opc = dict(sementes=(0,))
     if metodo == "boost":
         opc["num_threads"] = G["threads"]
-    F = M.prever_fora_da_dobra(metodo, n, fpix, s, dob, **opc)
+    if metodo == "rede":                         # as 5 dobras juntas (rápido na GPU)
+        F = M.prever_rede_lote(n, fpix, s, dob, semente=0)
+    else:
+        F = M.prever_fora_da_dobra(metodo, n, fpix, s, dob, **opc)
     w = 1.0 / F
     out = dict(arquivo=arq, familia=familia, metodo=metodo, geom=geom, segundos=round(time.time() - t0, 1),
                cl_mit=cl_binado(n, fpix, w), cl_limpo=cl_binado(z["n_limpo"], fpix, None),
