@@ -1,5 +1,6 @@
 """Hierarquia Poisson-lognormal e marginalização dos coeficientes do GAM."""
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 from scipy import sparse
@@ -13,9 +14,10 @@ from .dados import OUT
 class Modelo:
     ns: int
     nome: str
+    pasta: Path | None = None
 
     def __post_init__(self):
-        pasta = OUT/f'ns{self.ns}'
+        pasta = self.pasta if self.pasta is not None else OUT/f'ns{self.ns}'
         self.D = sparse.load_npz(pasta/'D.npz')
         with np.load(pasta/'dados.npz') as arq:
             for k in ('g', 'v', 'n', 'x', 'e', 'h'):

@@ -1,5 +1,9 @@
 # Rodada 7 · dependência do contexto e transporte da calibração
 
+**Decisão após a avaliação. Avançar com cinco partes espaciais (CF5) e comparar com e sem I na A100.** Em NSIDE 64, CF5 + I melhora F em quatro famílias, preserva os nulos e passa pelos valores centrais de A nas quatro não aditivas. O maior deslocamento pareado dessas quatro cai de 0,199 para 0,047 σ_ref com I. A perda do cruzado em grandes escalas persiste. Fora do prior, a interação de 5% deixa +1,795 σ_ref de deslocamento mesmo após I. Não usaria esses pesos diretamente em dados cosmológicos.
+
+[Diagnóstico visual](../saidas/c7/diagnostico.png) · [Placar](../saidas/c7/placar.csv) · [Pacote para Colab](../saidas/c7/c7_colab.zip) · [Execução](#5-execução-e-verificação)
+
 ## Plano antes de medir as variantes
 
 Repito o [teste da rodada 5](RELATORIO-CODEX-5.md) em NSIDE 64 nos mesmos 50 campos lognormais 0–49 e 10 gaussianos do piloto. É desenvolvimento em padrões e sementes conhecidos. Uso sempre o mesmo estimador fatorial de A com densidade de desenho, σ_ref do limpo bruto, a mesma geometria de 23.838 pais e os mesmos pseudoespectros com subtração de ruído. A régua para liberar o script da A100 é a conjunção dos valores centrais anteriores.
@@ -65,3 +69,105 @@ Se a mesma calibração aditiva de A acompanha cada mapa de pesos j, a diferenç
 Li apenas P10 r e z de `saidas/c3/atributos.npz` além da identificação de pixel, conferi o alinhamento dos filhos, centrei as duas colunas por área no suporte observado do Sul e completei com zero fora dele antes de agregar. Mantive as 55 direções antigas e ortogonalizei os dois resíduos contra elas. Acrescentei um componente com 3.072 tendências simuladas de P10, sem introduzir produtos com outros mapas. O contexto de 57 colunas usa os momentos originais no bloco antigo, covariância dos nulos para as duas novas colunas e 40% das covariâncias cruzadas empíricas. Recalibrei o limiar em 384 nulos de treino separados.
 
 O [P10 sem I](../saidas/c7/P10_resumo.csv) dá RMS de 1,250%, 0,831%, 0,660%, 0,577% e 0,375%. Seu próprio − outro fica em −0,313, −0,139, −0,060, −0,086 e −0,040 σ_ref. As cinco injeções praticamente não distinguem as duas bases. A [seleção cega da rodada 6](RELATORIO-CODEX-6.md) media previsão de contagens no Sul, objetivo distinto da recuperação destas seleções.
+
+## 4. Resultado da calibração e transporte
+
+O [placar automático](../saidas/c7/placar.csv) libera **CF5, com e sem I**, CF2, H+I e P10+I. CF5 designa o contexto com cinco partes. H é o largo original. Os seis mapas de correção testados se abstiveram nos 50 nulos lognormais e nos dez gaussianos, logo I também foi identidade. Em todos, a remoção no limpo foi zero até precisão numérica. Em ℓ 2–9 e 80–129, o bloco 8 removeu +11,911% e −0,265% nos lognormais e +7,561% e −0,247% nos gaussianos. Em 80–129 a desigualdade estrita com sinal não passa, exatamente como na rodada anterior. O critério registrado usa o módulo da perturbação. [Autos e cruzados nos nulos](../saidas/c7/nulos.csv).
+
+| Método | Vitórias em F | Não aditivas com viés dentro do limite | Maior módulo do viés nas quatro (σ_ref) |
+|---|---:|---:|---:|
+| H | 4/5 | 1/4 | 0,334 |
+| CF2 | 4/5 | 4/4 | 0,099 |
+| CF5 | 4/5 | 4/4 | 0,111 |
+| GLS | 5/5 | 1/4 | 0,292 |
+| Invariância | 4/5 | 1/4 | 0,312 |
+| P10 | 4/5 | 1/4 | 0,334 |
+| H + I | 4/5 | 4/4 | 0,196 |
+| CF5 + I | 4/5 | 4/4 | 0,165 |
+| P10 + I | 4/5 | 4/4 | 0,197 |
+
+O viés pontual favorece CF2 e CF5 sem I porque o deslocamento positivo compensa o limpo baixo. Para CF5 puro, os [intervalos marginais de 95%](../saidas/c7/intervalos_cf5.csv) por 10.000 reamostragens dos 50 céus não cabem no orçamento em nenhuma das quatro. Na linear, o intervalo de Δ pareado é [0,158, 0,257]. A liberação é para testar resolução. Não há demonstração de precisão cosmológica.
+
+### Resposta em A
+
+Deslocamento pareado em σ_ref do lote original, inclusive para a reserva de 256 céus. Cada seta compara o mesmo H antes e depois de I. EP na última coluna para o valor calibrado.
+
+| Caso | H | P10 | CF5 |
+|---|---:|---:|---:|
+| Reserva do prior | −0,081 → −0,0002 | −0,082 → −0,001 | +0,112 → +0,016 ± 0,009 |
+| Linear | −0,155 → −0,017 | −0,155 → −0,018 | +0,199 → +0,047 ± 0,019 |
+| Não linear | −0,050 → +0,013 | −0,050 → +0,013 | +0,114 → +0,020 ± 0,017 |
+| Halo | −0,006 → +0,023 | −0,006 → +0,024 | +0,080 → +0,032 ± 0,011 |
+| Degrau | −0,055 → +0,002 | −0,055 → +0,001 | +0,068 → +0,014 ± 0,011 |
+| Aditiva | −2,947 → −2,921 | −2,947 → −2,920 | −2,889 → −2,936 ± 0,017 |
+| Interação 1% | +0,088 → +0,089 | +0,088 → +0,089 | +0,094 → +0,093 ± 0,011 |
+| Interação 3% | +0,590 → +0,642 | +0,590 → +0,640 | +0,802 → +0,768 ± 0,030 |
+| Interação 5% | +1,568 → +1,686 | +1,571 → +1,687 | +1,917 → +1,795 ± 0,050 |
+| Ortogonal | +2,518 → +2,518 | +2,518 → +2,518 | +2,518 → +2,518 ± 0,054 |
+
+[H](../saidas/c7/H_resposta.csv) · [P10](../saidas/c7/P10_resposta.csv) · [CF5](../saidas/c7/cf5_resposta.csv). Em CF5+I, os vieses absolutos com sinal nas quatro não aditivas são −0,132, −0,159, −0,147 e −0,165 σ_ref, com EP de 0,138 a 0,143. CF5+I diminui os quatro deslocamentos em relação ao limpo. A família aditiva continua dominada pela diluição.
+
+### Resposta em escala
+
+Razão de médias frente ao limpo bruto em ℓ 2–9 para CF5. R é a média da transferência prevista em cada contexto. A divisão é feita por céu. As razões agregadas não são necessariamente o quociente das colunas de médias.
+
+| Caso | R auto | Auto antes → depois | Cruzado antes → depois |
+|---|---:|---:|---:|
+| Reserva | 0,957 | 0,961 → 1,005 | 0,936 → 0,995 |
+| Linear | 0,930 | 0,933 → 1,002 | 0,885 → 0,968 |
+| Não linear | 0,970 | 0,946 → 0,975 | 0,951 → 0,987 |
+| Halo | 0,977 | 0,969 → 0,993 | 0,956 → 1,005 |
+| Degrau | 0,949 | 0,941 → 0,992 | 0,943 → 1,000 |
+| Interação 5% | 0,945 | 1,912 → 2,024 | 0,873 → 0,935 |
+
+**A troca de pesos e a transferência de modos medem efeitos diferentes.** Na linear CF5 quase zera próprio − outro em A, mas o cruzado em 2–9 perde 11,54 ± 1,12% antes da calibração e ainda 3,18 ± 1,28% depois. Mesmo sem pixels comuns, os blocos compartilham modos longos. O auto calibrado em 1,002 ± 0,022 oculta essa diferença. Em 80–129 na reserva, o auto CF5 vai de 1,00155 para 1,00055 ± 0,00020. A calibração é uma razão efetiva a A = 1, não uma derivada em amplitude nem inversão de uma matriz de acoplamento.
+
+[Seis bandas H](../saidas/c7/H_transferencia.csv) · [P10](../saidas/c7/P10_transferencia.csv) · [CF5](../saidas/c7/cf5_transferencia.csv).
+
+### Por que os mapas adicionais não bastam
+
+Como controle positivo injetei uma combinação padronizada 0,8 P10 r − 0,6 P10 z, RMS de 3,5%, compartilhando ruído com o limpo. A representação passa de 62,65% para 100% da variância. O RMS de erro de F cai de **2,567% para 0,399%**, e ΔA antes de I passa de +0,285 a −0,022 σ_ref. A ativação foi de 98% e 100%. O ganho existe quando o termo ausente é a própria direção de seeing.
+
+Na interação EBV × PSFSIZE, repetindo os mesmos sorteios da rodada 5, a fração de variância representável passa de 33,76% a 36,56%. Os erros em 1%, 3% e 5% passam de 1,001%, 2,819% e 4,524% para 1,001%, 2,821% e 4,526%. A 5% o auto P10 em 2–9 sobe de 1,791 para 1,972 com I. A ondulação original só projeta 0,014% da variância nas duas direções adicionais. Nenhum dos 50 casos dispara a correção e o erro fica em 5,033%. Não forcei nova ortogonalização após adicionar P10.
+
+O limite é de identificação com esse resumo. Duas seleções distintas podem produzir o mesmo contexto de primeira ordem. A regressão de I aprende a média condicional do erro no simulador. Se a parcela ausente muda, a correção pode ter até o sinal errado. Duas colunas lineares novas não reproduzem produtos arbitrários. A extrapolação também não separa intrusos de seleção multiplicativa.
+
+## 5. Execução e verificação
+
+### Colab com A100
+
+Extraia [c7_colab.zip](../saidas/c7/c7_colab.zip) numa pasta persistente e execute a partir da raiz extraída. As duas etapas são retomáveis repetindo os comandos. O [primeiro script](../scripts/c7_a100.py) entrega CF5 e o [segundo](../scripts/c7_a100_i.py) recalibra I na própria resolução. Nenhum depende das saídas locais anteriores.
+
+```bash
+python -B scripts/c7_a100.py
+python -B scripts/c7_a100_i.py
+```
+
+O primeiro usa por padrão NSIDE 256, CUDA, 1.536 campos de treino, 384 de limiar e 50 de teste. Instala os pacotes ausentes e usa os dados DESI locais ou baixa os arquivos necessários sob `saidas/c7/desi`. O aumento e o Poisson de treino e as projeções dos nulos usam GPU. CAMB, HEALPix, o fluxo adicional dos nulos e a validação usam CPU. O ajuste linear nas contagens do catálogo entra só na regeneração da injeção reservada da rodada 1 após congelar o modelo. São os mesmos números de semente. Versões diferentes das bibliotecas podem alterar a reprodução bit a bit.
+
+Em `saidas/c7/a100/ns256/` ficam a assinatura, o checkpoint de momentos a cada 32 campos, a base, cinco operadores, um arquivo por céu, `resumo.csv` com próprio − outro e `potencia.csv` com os nulos. O segundo script usa os operadores congelados e CPU, refaz 1.536 pares novos, guarda blocos de 32 e grava em `I/` a reserva, os coeficientes e os CSV por céu e banda. Garanta espaço para os bancos, cerca de 5,1 GB juntos em 256, mais operadores, validação e dados. Recomendo pelo menos 12 GB livres. Preserve a pasta entre sessões e use outro `--nome` se alterar o modelo. A comparação P10 foi feita só em 64.
+
+### Reprodução local
+
+Na raiz com os dados, mocks, banco e checkpoints da rodada 5 e os atributos da rodada 3. Para gerar do zero os resultados locais, use uma pasta de saídas c7 nova. Os arquivos de simulações e pares são reutilizados por semente e configuração de métodos. Em caso de alteração do gerador ou dos ajustes locais, os arquivos de pares antigos não devem ser reaproveitados.
+
+```bash
+.venv/bin/python -B scripts/c7_banco.py
+.venv/bin/python -B scripts/c7_contexto.py cruzado gls invariante
+.venv/bin/python -B scripts/c7_calibrar.py H cf5
+.venv/bin/python -B scripts/c7_contexto.py P10
+.venv/bin/python -B scripts/c7_calibrar.py P10
+.venv/bin/python -B scripts/c7_resultados.py
+.venv/bin/python -B scripts/c7_figura.py
+```
+
+Ensaio de execução reduzido dos scripts do Colab, sem usar esses números no placar.
+
+```bash
+.venv/bin/python -B scripts/c7_a100.py --ns 64 --dispositivo cpu --treino 96 --calibracao 32 --ceus 3 --nome teste --parar-apos 32
+.venv/bin/python -B scripts/c7_a100.py --ns 64 --dispositivo cpu --treino 96 --calibracao 32 --ceus 3 --nome teste
+.venv/bin/python -B scripts/c7_a100_i.py --ns 64 --nome teste --pares 64
+.venv/bin/python -B scripts/c7_testes.py
+```
+
+Retomei o treino em 32 e depois recarreguei os operadores e a validação concluída, com resumo idêntico. A calibração local principal também retomou os 512 pares salvos após uma interrupção. Os [cinco testes](../saidas/c7/testes.log) conferiram regeneração das contagens das seis versões nos três primeiros céus, identidade de I, reprodução das interações, representação de P10 e exclusão dos próprios pixels até a normalização global. A auditoria do placar confere a soma da decomposição, a igualdade com H da rodada 5 e as estatísticas antes de I. Verifiquei o pacote extraído e as interfaces dos dois scripts. Não executei o download remoto, a GPU ou NSIDE 256. O objetivo da próxima execução é verificar se a transferência de potência e a decomposição sobrevivem à mudança de resolução.

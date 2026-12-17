@@ -26,3 +26,22 @@ Pilotos de quatro cadeias em CPU, por passo conjunto após compilação, cerca d
 Completei os 50 céus em 64 e 32 em 128. O primeiro campo é reproduzido pela mesma sequência de coeficientes e verificado pixel a pixel. Suas contagens são as originais. Para os demais, usei as quatro janelas Iron v0.4, viés 2 e os parâmetros CAMB da rodada 1. Por multipolo, a matriz de correlações do CAMB mistura Gaussianas por Cholesky, com autoespectros gaussianos de cada bin convertidos individualmente. As correlações são impostas no log e a exponenciação altera os cruzados. Em 64 as correlações médias entre vizinhos ficaram em 0,205, 0,243 e 0,487. Em 128, 0,202, 0,240 e 0,485. [Medições por céu](../saidas/c8/correlacoes.csv).
 
 Cada bin recebe ruído Poisson independente condicionado aos campos. Na aditiva assumi a mesma densidade absoluta de intrusos nos quatro bins, com pₖ = p₁ n̄₁/n̄ₖ e o mesmo G. A hipótese é controlada para os mocks. Sua validade no catálogo depende dos espectros.
+
+## Quatro bins · teste de separação por variância
+
+Usei a mesma análise de momentos em um e quatro bins. Para cada bin estimei a média μ com o GAM livre em escala linear, inclusive G, e formei o resíduo fatorial (n/e−μ)²−n/e². A esperança prevista é A V (μ−p₁ rₖ G)², rₖ = n̄₁/n̄ₖ. V é a variância fiducial por pai calculada sobre todos os pares de filhos. Comprimi cada bin em duas somas com pesos V/(V+1/e)² e o mesmo peso vezes (G−1). Estimei a covariância completa dos oito momentos excluindo blocos HEALPix de NSIDE 8 comuns aos quatro bins, refazendo a regressão a cada exclusão. Reestimei a covariância no máximo preliminar. Usei uma quase-verossimilhança gaussiana, integração analítica em A comum e quadratura em p₁. Isto testa informação conjunta de variância e inclui a covariância entre bins. Não é um HMC de quatro campos nem usa todas as correlações angulares.
+
+Em cada céu simulei uma nova medição binomial de 10 mil rótulos, compartilhada pelas duas resoluções e pelos dois tamanhos de análise. O centro é a frequência observada. A incerteza combina o desvio de uma Beta de Jeffreys com piso de 0,0005 em quadratura. Esse piso é uma hipótese de sensibilidade. A distribuição em p é gaussiana truncada entre 0 e 0,15. Na aditiva a média observada foi 0,02997 e o desvio médio do prior foi 0,00178. A comparação sem calibração admite p entre −0,10 e 0,15 para evitar viés de fronteira. O nulo de cada análise usa os mesmos bins limpos, intercepto apenas e p = 0.
+
+| NSIDE | Bins | Medição externa | Meia largura A | Largura / nulo | σ posterior de p₁ | Corr(A,p₁) | Viés / σ_ref | Cobertura aditiva |
+|---:|---:|---|---:|---:|---:|---:|---:|---:|
+|64|1|Sem|0,02797|1,788|0,01096|0,824|−0,191|72%|
+|64|4|Sem|0,01233|1,622|0,00716|0,783|−0,391|56%|
+|64|1|Simulada|0,01621|1,036|0,00175|0,229|−0,320|58%|
+|64|4|Simulada|0,00799|1,052|0,00172|0,292|−0,538|58%|
+|128|1|Sem|0,02102|1,795|0,00831|0,826|−0,459|78,1%|
+|128|4|Sem|0,00877|1,634|0,00531|0,785|−0,380|65,6%|
+|128|1|Simulada|0,01240|1,059|0,00173|0,293|−0,360|62,5%|
+|128|4|Simulada|0,00584|1,089|0,00168|0,374|−0,514|59,4%|
+
+A inclusão de três bins reduziu a incerteza em p₁ em 35–36% sem rótulos. Com rótulos, a maior parte da informação de pureza já vem deles. A meia largura de A caiu 51% e 53%, mas a correlação com p₁ subiu um pouco. A precisão de A cresceu mais que a de p₁. O ganho depende de assumir um único A e razões de intrusão conhecidas. O controle de quatro bins já apresenta viés de −0,402 e −0,356 σ_ref. A aditiva calibrada desloca a média adicionalmente em −0,00125 ± 0,00036 e −0,00096 ± 0,00041. A média ajustada aos próprios dados absorve potência e a covariância por regiões é estimada. Mantive esses desvios no placar. [Todos os critérios](../saidas/c8/resumo_conjunta.csv) · [Por céu](../saidas/c8/conjunta.csv).
