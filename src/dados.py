@@ -54,8 +54,8 @@ def regioes(ra, dec, hpix):
     """norte = BASS/MzLS (DEC > 32.375 no hemisfério galáctico norte); DES pelo mapa público."""
     des = hp.read_map(DES, verbose=False) if "verbose" in hp.read_map.__code__.co_varnames else hp.read_map(DES)
     em_des = des[hpix] > 0
-    l, b = hp.Rotator(coord=["C", "G"])(np.radians(90 - dec), np.radians(ra))
-    ngc = b > 0     # colatitude galáctica < 90° ⇒ hemisfério norte
+    _, lat = hp.Rotator(coord=["C", "G"])(ra, dec, lonlat=True)   # correção do Codex 1 (17/12)
+    ngc = lat > 0   # latitude galáctica positiva
     norte = (dec > 32.375) & ngc
     r = np.full(len(hpix), "decals", dtype=object)
     r[norte] = "norte"

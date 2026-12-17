@@ -2299,3 +2299,2144 @@ if __name__ == "__main__":
 total 1.4G
 -rw-r--r-- 1 pedro pedro 1.4G Dec 17 18:13 ccds-annotated-decam-dr9.fits.gz
 
+exec
+/usr/bin/bash -lc 'export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLBACKEND=Agg MPLCONFIGDIR="$PWD/saidas/mocks/.mpl" TMPDIR="$PWD/saidas/mocks" PYTHONDONTWRITEBYTECODE=1; .venv/bin/python - <<'"'PY'
+from pathlib import Path
+s=Path('scripts/gerar_mocks.py')
+t=s.read_text().replace('from src import espectro, mocks','from src import espectro, mocks\\nfrom src.dados import carregar_tabela').replace('carregar_tabela(bin=1, nside=256)','carregar_tabela(bin=1)')
+t=t[:t.index('def atributos')] + '''def atributos(d):
+    return (d['s'][:, d['nomes'].index(k)] for k in ('GALDEPTH_Z', 'PSFSIZE_Z', 'EBV'))
+
+
+''' + t[t.index('def preparar'):]
+s.write_text(t)
+PY
+espera-memoria 1600 && .venv/bin/python scripts/gerar_mocks.py" in /home/pedro/repo/Active/sistematicas-healpix
+exec
+/usr/bin/bash -lc 'export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLBACKEND=Agg MPLCONFIGDIR="$PWD/saidas/mocks/.mpl" TMPDIR="$PWD/saidas/mocks" PYTHONDONTWRITEBYTECODE=1; espera-memoria 1000 && .venv/bin/python - <<'"'PY'
+from src.dados import carregar_tabela
+from src.mocks import norte_dr9
+import numpy as np
+t=carregar_tabela()
+n=norte_dr9(t['hpix'])
+print(len(n),n.sum(),np.unique(t['regiao'],return_counts=True),np.count_nonzero((t['regiao']=='norte')"'!=n))
+PY
+ls -lh saidas/mocks/bin1 | head; cat saidas/mocks/bin1/meta.json | head -70; ls -lh dados/ccds' in /home/pedro/repo/Active/sistematicas-healpix
+ succeeded in 1617ms:
+371337 96570 (array(['decals', 'des', 'norte'], dtype=object), array([186127,  96259,  88951])) 9357
+total 48M
+-rw-r--r-- 1 pedro pedro 5.8M Dec 17 18:13 geometria.npz
+-rw-r--r-- 1 pedro pedro 2.2K Dec 17 18:13 meta.json
+-rw-r--r-- 1 pedro pedro 6.4M Dec 17 18:13 mock_0000.npz
+-rw-r--r-- 1 pedro pedro 6.4M Dec 17 18:13 mock_0001.npz
+-rw-r--r-- 1 pedro pedro 6.4M Dec 17 18:13 mock_0002.npz
+-rw-r--r-- 1 pedro pedro 6.4M Dec 17 18:13 mock_0003.npz
+-rw-r--r-- 1 pedro pedro 6.4M Dec 17 18:13 mock_0004.npz
+-rw-r--r-- 1 pedro pedro 6.4M Dec 17 18:13 mock_0005.npz
+-rw-r--r-- 1 pedro pedro 3.7M Dec 17 18:13 mock_0006.parcial.npz
+{
+  "config": {
+    "bin": 1,
+    "nside": 256,
+    "ordem": "RING",
+    "npix": 371337,
+    "nbar_por_pixel": 4.3095080590833605,
+    "area_deg2": 17215.4808625,
+    "fsky2": 0.37447413900779464,
+    "b": 2.0,
+    "fnl": 0.0,
+    "planck18": {
+      "H0": 67.36,
+      "ombh2": 0.02237,
+      "omch2": 0.12,
+      "mnu": 0.06,
+      "tau": 0.0544,
+      "As": 2.1e-09,
+      "ns": 0.9649
+    },
+    "nz": "main_lrg_pz_dndz_iron_v0.4_dz_0.02.txt",
+    "coluna": "bin_1_combined",
+    "z_medio": 0.46996741907253337,
+    "sigma_z": 0.02,
+    "mapas": [
+      "EBV",
+      "estrelas",
+      "GALDEPTH_G",
+      "GALDEPTH_R",
+      "GALDEPTH_Z",
+      "PSFDEPTH_G",
+      "PSFDEPTH_R",
+      "PSFDEPTH_Z",
+      "PSFDEPTH_W1",
+      "PSFDEPTH_W2",
+      "PSFSIZE_G",
+      "PSFSIZE_R",
+      "PSFSIZE_Z",
+      "NOBS_G",
+      "NOBS_R",
+      "NOBS_Z"
+    ],
+    "beta_padronizado": [
+      0.026796665078085948,
+      0.0003137577128845806,
+      -0.03057733455443613,
+      -0.04973445917893974,
+      0.006579686515195509,
+      0.024980969588782185,
+      0.039485562726750204,
+      -0.005494702225687383,
+      -0.1220581632940541,
+      0.13226786907926086,
+      -0.008396370380914717,
+      0.012813577205757237,
+      0.003951855217904351,
+      0.011118293356329823,
+      0.019997393510347922,
+      -0.005231199856605086
+    ],
+    "familias": [
+      "linear",
+      "nao_linear",
+      "nao_local",
+      "degrau",
+      "aditiva"
+    ],
+    "fracao_espuria": 0.03,
+    "sha256_hpix_fpix": "d439f31f7aed63337c4490fdfae99d94804a67a267029ba9e603519b3bf96ec0",
+    "sha256_modelo": "74ec508417c41d8895bba9b651fa326c1c632b3ba3b281f39b7fd6f7886a2279",
+total 1.4G
+-rw-r--r-- 1 pedro pedro 1.4G Dec 17 18:13 ccds-annotated-decam-dr9.fits.gz
+
+exec
+/usr/bin/bash -lc "grep -A15 'def regioes' src/dados.py; ls -l dados/ccds; ls -lh saidas/mocks/bin1 | tail -2; date; free -h" in /home/pedro/repo/Active/sistematicas-healpix
+ succeeded in 0ms:
+def regioes(ra, dec, hpix):
+    """norte = BASS/MzLS (DEC > 32.375 no hemisfério galáctico norte); DES pelo mapa público."""
+    des = hp.read_map(DES, verbose=False) if "verbose" in hp.read_map.__code__.co_varnames else hp.read_map(DES)
+    em_des = des[hpix] > 0
+    l, b = hp.Rotator(coord=["C", "G"])(np.radians(90 - dec), np.radians(ra))
+    ngc = b > 0     # colatitude galáctica < 90° ⇒ hemisfério norte
+    norte = (dec > 32.375) & ngc
+    r = np.full(len(hpix), "decals", dtype=object)
+    r[norte] = "norte"
+    r[em_des & ~norte] = "des"
+    return r
+
+
+def carregar_tabela(bin: int = 1, amostra: str = "main", fpix_min: float = 0.2,
+                    nobs_min: int = 1, regiao: str | None = None) -> dict:
+    d = fitsio.read(TABELA)
+total 1457920
+-rw-r--r-- 1 pedro pedro 1492910080 Dec 17 18:13 ccds-annotated-decam-dr9.fits.gz
+-rw-r--r-- 1 pedro pedro 6.4M Dec 17 18:13 mock_0009.npz
+-rw-r--r-- 1 pedro pedro 2.3M Dec 17 18:13 mock_0010.parcial.npz
+Thu Dec 17 18:13:47 -03 2026
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       7.0Gi       715Mi       1.4Gi        10Gi       8.3Gi
+Swap:           22Gi       188Mi        22Gi
+
+codex
+A geração dos 50 pares começou nos 371.337 pixels válidos. Encontrei uma divergência de 9.357 pixels na classificação Norte/Sul do leitor compartilhado. Vou conferir a fronteira com as coordenadas galácticas e registrar o diagnóstico sem editar `src/dados.py`.
+ succeeded in 52409ms:
+10/50 céus processados
+20/50 céus processados
+30/50 céus processados
+40/50 céus processados
+50/50 céus processados
+RMS das diferenças de densidade relativa {'linear': 0.0009336881119479844, 'nao_linear': 0.0009444289689076918, 'nao_local': 0.0009300269207042287, 'degrau': 0.0009128129831905137, 'aditiva': 0.000914417406574146}
+
+exec
+/usr/bin/bash -lc "cat > src/dobras.py <<'PY'
+\"\"\"Partições RING sem uso das contagens de galáxias.\"\"\"
+
+import healpy as hp
+import numpy as np
+
+
+def _validar(hpix, k):
+    if np.ndim(hpix) "'!= 1 or not isinstance(k, (int, np.integer)) or not 2 <= k <= len(hpix):
+        raise ValueError("Use um vetor de pixels e 2 <= k <= número de pixels")
+
+
+def aleatorias(hpix, k, semente):
+    """Cada dobra tem piso ou teto de N/k pixels."""
+    _validar(hpix, k)
+    return np.random.default_rng(semente).permutation(len(hpix)) % k
+
+
+def regioes(hpix, rotulo_regiao):
+    """Uma dobra por rótulo, na ordem de np.unique(rotulo_regiao)."""
+    r = np.asarray(rotulo_regiao)
+    if r.shape != np.shape(hpix) or r.ndim != 1:
+        raise ValueError("Forneça um rótulo por pixel")
+    if r.dtype.kind in '"'fc' and not np.isfinite(r).all():
+        raise ValueError(\"Região desconhecida\")
+    nomes, inverso = np.unique(r, return_inverse=True)
+    _validar(hpix, len(nomes))
+    return inverso
+
+
+def _mapas_dr9(hpix, nside):
+    \"\"\"Lê apenas os atributos necessários, inclusive para submáscaras.\"\"\"
+    from .dados import TABELA
+    import fitsio
+
+    if nside "'!= 256:
+        raise ValueError("Forneça profundidade e ebv para outros nside")
+    t = fitsio.read(TABELA, columns=['"'HPXPIXEL', 'GALDEPTH_Z', 'EBV'])
+    indice = np.full(hp.nside2npix(nside), -1, int)
+    indice[t['HPXPIXEL']] = np.arange(len(t))
+    i = indice[hpix]
+    if (i < 0).any():
+        raise ValueError(\"Pixels fora do DR9. Forneça profundidade e ebv\")
+    # O logaritmo usado para obter magnitudes preserva os quantis.
+    return t['GALDEPTH_Z'][i], t['EBV'][i]
+
+
+def _distribuir(inverso, k, semente, mapas):
+    \"\"\"Minimiza de forma gulosa o desequilíbrio quadrático das marginais.\"\"\"
+    rng = np.random.default_rng(semente)
+    tamanhos = np.bincount(inverso)
+    perfis = [tamanhos[:, None]]
+    for x in mapas:
+        if np.shape(x) "'!= inverso.shape or not np.isfinite(x).all():
+            raise ValueError("Forneça mapas finitos alinhados a hpix")
+        cortes = np.unique(np.quantile(x, np.arange(1, 10)/10))
+        q = np.searchsorted(cortes, x)
+        hist = np.bincount(10*inverso + q, minlength=10*len(tamanhos))
+        perfis.append(hist.reshape(-1, 10))
+    perfis = np.column_stack(perfis).astype(float)
+    # Peso total de uma marginal uniforme comparável ao do tamanho.
+    perfis[:, 1:] *= np.sqrt(10.)
+    ordem = np.argsort(-np.linalg.norm(perfis, axis=1)*rng.uniform(.85, 1.15, len(perfis)))
+    carga = np.zeros((k, perfis.shape[1]))
+    grupos = np.empty(len(perfis), int)
+    for i in ordem:
+        # A parcela ||perfil||² do custo incremental é igual para todas as dobras.
+        custo = carga @ perfis[i]
+        j = rng.choice(np.flatnonzero(custo == custo.min()))
+        grupos[i] = j
+        carga[j] += perfis[i]
+    return grupos
+
+
+def blocos(hpix, nside_pai, k, semente, faixa=0, *, nside=256, profundidade=None, ebv=None):
+    """Agrupa filhos por pai e equilibra tamanho, profundidade e E(B−V).
+
+    Sem mapas explícitos usa GALDEPTH_Z e EBV do DR9. Sem faixa devolve
+    apenas dobras. Para faixa > 0 devolve (dobras, exclusao) com forma
+    de exclusao (k, N). Treino j = (dobras != j) & ~exclusao[j].
+    A vizinhança atravessa buracos da máscara. O teste nunca é excluído.
+    """
+    _validar(hpix, k)
+    h = np.asarray(hpix)
+    if not (hp.isnsideok(nside, nest=True) and hp.isnsideok(nside_pai, nest=True)
+            and nside_pai <= nside):
+        raise ValueError("nside e nside_pai devem ser potências de 2 com nside_pai <= nside")
+    if h.dtype.kind not in '"'iu' or (h < 0).any() or (h >= hp.nside2npix(nside)).any():
+        raise ValueError(\"Índice RING inválido\")
+    if not isinstance(faixa, (int, np.integer)) or faixa < 0:
+        raise ValueError(\"faixa deve ser um inteiro não negativo\")
+    pais, inv = np.unique(hp.ring2nest(nside, h)//(nside//nside_pai)**2, return_inverse=True)
+    if len(pais) < k:
+        raise ValueError(\"Menos pixels-pai que dobras\")
+    if profundidade is None and ebv is None:
+        profundidade, ebv = _mapas_dr9(h, nside)
+    grupos = _distribuir(inv, k, semente, (profundidade, ebv))
+    dobras = grupos[inv]
+    if not faixa:
+        return dobras
+    exclusao = np.empty((k, len(h)), bool)
+    for j in range(k):
+        borda = pais[grupos == j]
+        visitado = np.zeros(hp.nside2npix(nside_pai), bool)
+        visitado[borda] = True
+        for _ in range(faixa):
+            viz = np.unique(hp.get_all_neighbours(nside_pai, borda, nest=True))
+            viz = viz[viz >= 0]
+            borda = viz[~visitado[viz]]
+            visitado[borda] = True
+            if not len(borda):
+                break
+        exclusao[j] = visitado[pais][inv] & (dobras "'!= j)
+    return dobras, exclusao
+PY
+cat > tests/test_dobras.py <<'"'PY'
+import unittest
+
+import healpy as hp
+import numpy as np
+
+from src.dobras import aleatorias, blocos, regioes
+
+
+class Dobras(unittest.TestCase):
+    def setUp(self):
+        self.h = np.arange(hp.nside2npix(16))
+        self.pais = hp.ring2nest(16, self.h)//16
+        self.mapas = dict(nside=16, profundidade=self.pais % 7, ebv=self.pais % 5)
+
+    def test_aleatorias(self):
+        a = aleatorias(self.h, 5, 42)
+        np.testing.assert_array_equal(a, aleatorias(self.h, 5, 42))
+        self.assertFalse(np.array_equal(a, aleatorias(self.h, 5, 43)))
+        self.assertEqual(np.ptp(np.bincount(a)), 1)
+
+    def test_regioes(self):
+        r = np.array(['norte', 'des', 'decals'])[self.h % 3]
+        d = regioes(self.h, r)
+        np.testing.assert_array_equal(np.unique(r)[d], r)
+
+    def test_pai_indivisivel_e_faixa(self):
+        d, ex = blocos(self.h, 4, 5, 12, faixa=1, **self.mapas)
+        np.testing.assert_array_equal(d, blocos(self.h, 4, 5, 12, **self.mapas))
+        self.assertLessEqual(np.ptp(np.bincount(d)), 32)
+        for j in range(5):
+            pais = np.unique(self.pais[d == j])
+            np.testing.assert_array_equal(d == j, np.isin(self.pais, pais))
+            viz = hp.get_all_neighbours(4, pais, nest=True)
+            np.testing.assert_array_equal(ex[j], np.isin(self.pais, viz) & (d "'!= j))
+            self.assertTrue(np.any(~ex[j] & (d != j)))
+
+    def test_dois_aneis_com_buraco(self):
+        h = self.h[self.pais % 3 != 0]
+        d, ex = blocos(h, 4, 8, 1, faixa=2, nside=16, profundidade=h, ebv=h)
+        pais = hp.ang2pix(4, *hp.pix2ang(16, h))
+        viz = hp.get_all_neighbours(4, np.unique(pais[d == 0]))
+        anel = hp.get_all_neighbours(4, np.unique(viz[viz >= 0]))
+        uniao = np.union1d(viz, anel)
+        np.testing.assert_array_equal(ex[0], np.isin(pais, uniao) & (d != 0))
+
+    def test_invalidos(self):
+        with self.assertRaises(ValueError):
+            blocos(self.h, 1, 13, 3, **self.mapas)
+        with self.assertRaises(ValueError):
+            regioes(self.h, ['"'norte'])
+        with self.assertRaises(ValueError):
+            aleatorias(self.h, 1, 1)
+PY
+export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLBACKEND=Agg MPLCONFIGDIR=\""'$PWD/saidas/mocks/.mpl" TMPDIR="$PWD/saidas/mocks" PYTHONDONTWRITEBYTECODE=1; .venv/bin/python -m unittest discover -s tests -v
+ls -l dados/ccds; ls -lh saidas/figuras/mocks; cat saidas/figuras/mocks/bandas.csv; grep -A7 '"'def regioes' src/dados.py" in /home/pedro/repo/Active/sistematicas-healpix
+ succeeded in 1070ms:
+test_aleatorias (test_dobras.Dobras.test_aleatorias) ... ok
+test_dois_aneis_com_buraco (test_dobras.Dobras.test_dois_aneis_com_buraco) ... ok
+test_invalidos (test_dobras.Dobras.test_invalidos) ... ok
+test_pai_indivisivel_e_faixa (test_dobras.Dobras.test_pai_indivisivel_e_faixa) ... ok
+test_regioes (test_dobras.Dobras.test_regioes) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.040s
+
+OK
+total 1689984
+-rw-r--r-- 1 pedro pedro 1730543616 Dec 17 18:14 ccds-annotated-decam-dr9.fits.gz
+total 1.9M
+-rw-r--r-- 1 pedro pedro 2.0K Dec 17 18:14 bandas.csv
+-rw-r--r-- 1 pedro pedro  85K Dec 17 18:14 cl_limpo.png
+-rw-r--r-- 1 pedro pedro 383K Dec 17 18:14 densidade_aditiva.png
+-rw-r--r-- 1 pedro pedro 319K Dec 17 18:14 densidade_degrau.png
+-rw-r--r-- 1 pedro pedro 376K Dec 17 18:14 densidade_linear.png
+-rw-r--r-- 1 pedro pedro 349K Dec 17 18:14 densidade_nao_linear.png
+-rw-r--r-- 1 pedro pedro 362K Dec 17 18:14 densidade_nao_local.png
+drwxr-xr-x 1 pedro pedro    0 Dec 17 18:13 piloto
+lmin,lmax,teoria,media,erro_media,razao
+2.000000000000000000e+00,4.000000000000000000e+00,4.663957132421909309e-05,5.103675247345254991e-05,2.667600589752089028e-06,1.094280050703426488e+00
+5.000000000000000000e+00,9.000000000000000000e+00,6.058070234469406734e-05,5.634206394339338311e-05,2.046817411707888078e-06,9.300331914743487083e-01
+1.000000000000000000e+01,1.500000000000000000e+01,7.289380516725506168e-05,7.086320735214886757e-05,1.411035274376149091e-06,9.721430674328637167e-01
+1.600000000000000000e+01,2.400000000000000000e+01,7.703025647404905627e-05,7.333608955042312464e-05,1.081515218096150816e-06,9.520426506061229199e-01
+2.500000000000000000e+01,3.900000000000000000e+01,6.720832858541718718e-05,6.591883668304491053e-05,6.202032502530859721e-07,9.808135103265748223e-01
+4.000000000000000000e+01,6.400000000000000000e+01,4.605649779170274975e-05,4.478588072923299162e-05,3.111493744490870045e-07,9.724117741601563392e-01
+6.500000000000000000e+01,9.900000000000000000e+01,3.128090627213201146e-05,3.091176146506492814e-05,1.376577407744778891e-07,9.881990373342874889e-01
+1.000000000000000000e+02,1.490000000000000000e+02,1.793573814178959082e-05,1.777386530085011456e-05,6.959415118254576404e-08,9.909748436523881931e-01
+1.500000000000000000e+02,2.090000000000000000e+02,1.030117268828978498e-05,1.023232005904742398e-05,2.908005677582821871e-08,9.933160397048161894e-01
+2.100000000000000000e+02,2.790000000000000000e+02,5.840512692308801224e-06,5.800366403604035897e-06,1.585108714257696848e-08,9.931262389417229164e-01
+2.800000000000000000e+02,3.590000000000000000e+02,3.386650181229125512e-06,3.372966186645008061e-06,9.520176930267827715e-09,9.959594307496054677e-01
+3.600000000000000000e+02,4.390000000000000000e+02,2.040066154765145615e-06,2.055743280208258241e-06,8.114998197911666369e-09,1.007684616210358763e+00
+4.400000000000000000e+02,5.000000000000000000e+02,1.351710197813065389e-06,1.378297875416118297e-06,6.600748793223039119e-09,1.019669658219690245e+00
+def regioes(ra, dec, hpix):
+    """norte = BASS/MzLS (DEC > 32.375 no hemisfério galáctico norte); DES pelo mapa público."""
+    des = hp.read_map(DES, verbose=False) if "verbose" in hp.read_map.__code__.co_varnames else hp.read_map(DES)
+    em_des = des[hpix] > 0
+    l, b = hp.Rotator(coord=["C", "G"])(np.radians(90 - dec), np.radians(ra))
+    ngc = b > 0     # colatitude galáctica < 90° ⇒ hemisfério norte
+    norte = (dec > 32.375) & ngc
+    r = np.full(len(hpix), "decals", dtype=object)
+
+exec
+/usr/bin/bash -lc 'export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLBACKEND=Agg MPLCONFIGDIR="$PWD/saidas/mocks/.mpl" TMPDIR="$PWD/saidas/mocks" PYTHONDONTWRITEBYTECODE=1; espera-memoria 1500 && .venv/bin/python - <<'"'PY'
+import numpy as np,healpy as hp
+from src.dados import carregar_tabela
+from src.mocks import norte_dr9
+from src.dobras import blocos
+from astropy.coordinates import SkyCoord
+d=carregar_tabela()
+h=d['hpix']; f=d['fpix']
+ra,dec=hp.pix2ang(256,h,lonlat=True)
+b=SkyCoord(ra,dec,unit='deg').galactic.b.degree
+n=(b>0)&(dec>32.375)
+print('astropy',n.sum(),(n"'!=norte_dr9(h)).sum(),(n!=(d['"'regiao']=='norte')).sum(),np.max(abs(ra-d['ra'])),np.max(abs(dec-d['dec'])))
+for pai in (4,8,16):
+ a,e=blocos(h,pai,5,42,1)
+ print(pai,np.bincount(a),[np.sum((a"'!=j)&~e[j]) for j in range(5)])
+ for k in ['"'GALDEPTH_Z','EBV']:
+  x=d['s'][:,d['nomes'].index(k)]
+  q=np.searchsorted(np.quantile(x,np.arange(1,10)/10),x)
+  print(k, np.max(abs(np.bincount(a*10+q)*50/len(a)-1)),[round(float((x[a==j].mean()-x.mean())/x.std()),4) for j in range(5)])
+PY
+ls -lh dados/ccds; ls -lh src; cat saidas/mocks/bin1/meta.json | tail -16; du -sh saidas/mocks/bin1" in /home/pedro/repo/Active/sistematicas-healpix
+ succeeded in 3076ms:
+astropy 96570 0 9357 0.0 7.105427357601002e-15
+4 [74233 73702 74523 74398 74481] [np.int64(41446), np.int64(33788), np.int64(33581), np.int64(13941), np.int64(32479)]
+GALDEPTH_Z 0.30831024110174854 [0.0127, 0.0235, -0.0097, 0.0306, -0.0566]
+EBV 0.17985549514322574 [-0.0366, 0.0258, 0.028, -0.0039, -0.0132]
+8 [74322 74263 74402 74134 74216] [np.int64(42278), np.int64(49901), np.int64(46729), np.int64(44627), np.int64(35229)]
+GALDEPTH_Z 0.05597880092745944 [-0.0016, 0.0102, 0.0025, -0.0047, -0.0065]
+EBV 0.060556852670216044 [-0.019, -0.0136, 0.0063, 0.0194, 0.0071]
+16 [74255 74286 74274 74263 74259] [np.int64(49057), np.int64(50568), np.int64(53811), np.int64(51364), np.int64(52101)]
+GALDEPTH_Z 0.01053759792318032 [-0.0012, -0.0034, -0.0027, -0.0001, 0.0074]
+EBV 0.01067224650384957 [0.003, -0.0053, 0.008, -0.0031, -0.0027]
+total 1.7G
+-rw-r--r-- 1 pedro pedro 1.7G Dec 17 18:14 ccds-annotated-decam-dr9.fits.gz
+total 40K
+drwxr-xr-x 1 pedro pedro  136 Dec 17 18:14 __pycache__
+-rw-r--r-- 1 pedro pedro 4.2K Dec 17 18:13 dados.py
+-rw-r--r-- 1 pedro pedro 4.7K Dec 17 18:14 dobras.py
+-rw-r--r-- 1 pedro pedro 4.5K Dec 17 18:11 espectro.py
+-rw-r--r-- 1 pedro pedro 5.4K Dec 17 18:14 metodos.py
+-rw-r--r-- 1 pedro pedro 6.9K Dec 17 18:11 mocks.py
+    45,
+    46,
+    47,
+    48,
+    49
+  ],
+  "completo": true,
+  "rms_densidade": {
+    "linear": 0.0009336881119479844,
+    "nao_linear": 0.0009444289689076918,
+    "nao_local": 0.0009300269207042287,
+    "degrau": 0.0009128129831905137,
+    "aditiva": 0.000914417406574146
+  },
+  "nbar_limpo": 4.309749809365937
+}326M	saidas/mocks/bin1
+
+exec
+/usr/bin/bash -lc "ls -l dados/ccds; curl -fsSLI --max-time 10 'https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr9/ccds-annotated-decam-dr9.fits.gz' | head -22; cat src/metodos.py | grep -En 'dobra|fold|mocks|faixa'; ls scripts; free -h" in /home/pedro/repo/Active/sistematicas-healpix
+ succeeded in 658ms:
+total 1754616
+-rw-r--r-- 1 pedro pedro 1796726784 Dec 17 18:14 ccds-annotated-decam-dr9.fits.gz
+HTTP/1.1 200 OK
+Date: Thu, 17 Dec 2026 21:14:53 GMT
+Content-Type: application/x-gzip
+Content-Length: 1835404095
+Connection: keep-alive
+Last-Modified: Fri, 04 Dec 2020 06:26:51 GMT
+ETag: "6d660b3f-5b59d8fdf92de"
+Accept-Ranges: bytes
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Strict-Transport-Security: max-age=15724800; includeSubDomains
+
+4:que prevê F em novos pixels. O laço de validação cruzada (prever_fora_da_dobra) garante
+135:def prever_fora_da_dobra(metodo, n, fpix, s, dobras, sementes=(0,), **opcoes):
+136:    """Para cada dobra k: teste = k, validação = k+1, treino = resto. Média sobre sementes."""
+137:    K = int(dobras.max()) + 1
+140:        te = dobras == k
+141:        va = dobras == (k + 1) % K
+gerar_mocks.py
+rodar_referencias.py
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       7.0Gi       874Mi       1.4Gi       9.8Gi       8.3Gi
+Swap:           22Gi       190Mi        22Gi
+
+exec
+/usr/bin/bash -lc "cat scripts/rodar_referencias.py | head -130; ls -l dados/ccds; cat src/dados.py | grep -A9 'def regioes'; ls -la saidas/mocks" in /home/pedro/repo/Active/sistematicas-healpix
+ succeeded in 0ms:
+"""Roda os métodos de referência nos dados reais (LRG bin 1) e compara com os pesos públicos.
+
+Uso: .venv/bin/python scripts/rodar_referencias.py [metodo ...]
+Saída: saidas/referencias/F_<metodo>.npy e saidas/referencias/resumo.json
+"""
+import json
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src.dados import carregar_tabela  # noqa: E402
+from src import espectro as E  # noqa: E402
+from src.metodos import normalizar, prever_fora_da_dobra  # noqa: E402
+
+OUT = Path(__file__).resolve().parents[1] / "saidas" / "referencias"
+OUT.mkdir(parents=True, exist_ok=True)
+
+t = carregar_tabela(bin=1)
+n, fpix, s, hpix, nside = t["n"], t["fpix"], t["s"], t["hpix"], t["nside"]
+rng = np.random.default_rng(42)
+dobras = rng.integers(0, 5, len(n))          # pixels aleatórios, como no paper
+
+metodos = sys.argv[1:] or ["linear", "quadratica", "boost", "rede", "gam"]
+Fs = {"sem_peso": np.ones(len(n)),
+      "linear_publico": normalizar(t["peso_linear_publico"] / np.nanmean(t["peso_linear_publico"]), fpix)}
+for m in metodos:
+    arq = OUT / f"F_{m}.npy"
+    if arq.exists():
+        Fs[m] = np.load(arq)
+        continue
+    t0 = time.time()
+    sementes = (0, 1, 2) if m == "rede" else (0,)
+    Fs[m] = prever_fora_da_dobra(m, n, fpix, s, dobras, sementes=sementes)
+    np.save(arq, Fs[m])
+    print(f"{m}: {time.time() - t0:.0f} s", flush=True)
+
+bordas = np.array([2, 4, 6, 8, 10, 15, 20, 30, 50, 80, 130, 200, 300])
+resumo = {}
+for m, F in Fs.items():
+    if not np.all(np.isfinite(F)):
+        print(f"{m}: F com NaN, pulado")
+        continue
+    w = 1.0 / F
+    chi, por = E.chi2_densidade(n, fpix, s, peso=w)
+    d = E.sobredensidade(n, fpix, peso=w)
+    cl = E.pseudo_cl(nside, hpix, d, fpix, lmax=300) - E.ruido_poisson(n, fpix, nside, peso=w)
+    lc, cb = E.binar(cl, bordas)
+    resumo[m] = dict(chi2=round(chi, 1), chi2_por_mapa=dict(zip(t["nomes"], np.round(por, 1).tolist())),
+                     ell=lc.round(1).tolist(), cl=cb.tolist(),
+                     F_p1_p99=[float(np.percentile(F, 1)), float(np.percentile(F, 99))])
+    print(f"{m:15s} χ²={chi:9.1f}  C_ℓ(2-4)={cb[0]:.2e}  C_ℓ(10-15)={cb[4]:.2e}  C_ℓ(80-130)={cb[9]:.2e}")
+json.dump(resumo, open(OUT / "resumo.json", "w"), indent=1, ensure_ascii=False)
+total 1770048
+-rw-r--r-- 1 pedro pedro 1812529152 Dec 17 18:14 ccds-annotated-decam-dr9.fits.gz
+def regioes(ra, dec, hpix):
+    """norte = BASS/MzLS (DEC > 32.375 no hemisfério galáctico norte); DES pelo mapa público."""
+    des = hp.read_map(DES, verbose=False) if "verbose" in hp.read_map.__code__.co_varnames else hp.read_map(DES)
+    em_des = des[hpix] > 0
+    l, b = hp.Rotator(coord=["C", "G"])(np.radians(90 - dec), np.radians(ra))
+    ngc = b > 0     # colatitude galáctica < 90° ⇒ hemisfério norte
+    norte = (dec > 32.375) & ngc
+    r = np.full(len(hpix), "decals", dtype=object)
+    r[norte] = "norte"
+    r[em_des & ~norte] = "des"
+total 0
+drwxr-xr-x 1 pedro pedro   42 Dec 17 18:13 .
+drwxr-xr-x 1 pedro pedro   66 Dec 17 18:14 ..
+drwxr-xr-x 1 pedro pedro   42 Dec 17 18:10 .mpl
+drwxr-xr-x 1 pedro pedro 1344 Dec 17 18:14 bin1
+drwxr-xr-x 1 pedro pedro   34 Dec 17 18:08 entrada
+drwxr-xr-x 1 pedro pedro    0 Dec 17 18:13 piloto
+
+web search: 
+web search: 'depth_cut' in https://www.legacysurvey.org/dr9/bitmasks/
+exec
+/usr/bin/bash -lc 'ls -l dados/ccds; export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLBACKEND=Agg MPLCONFIGDIR="$PWD/saidas/mocks/.mpl" TMPDIR="$PWD/saidas/mocks" PYTHONDONTWRITEBYTECODE=1; espera-memoria 900 && .venv/bin/python - <<'"'PY'
+import gzip,glob
+from astropy.io import fits
+import numpy as np
+from collections import Counter
+with gzip.open(glob.glob(\"dados/ccds/*gz\")[0]) as f:
+ fits.Header.fromfile(f)
+ h=fits.Header.fromfile(f)
+ dt=fits.ColDefs([fits.Column(name=h[f'TTYPE{i}'],format=h[f'TFORM{i}']) for i in range(1,h['TFIELDS']+1)]).dtype.newbyteorder('>')
+ c=Counter()
+ for i in range(0,h['NAXIS2'],100000):
+  a=np.frombuffer(f.read(dt.itemsize*min(100000,h['NAXIS2']-i)),dtype=dt)
+  for k in ('filter','annotated','ccd_cuts'):
+   for x,n in zip(*np.unique(a[k],return_counts=True)): c[k,str(x)]+=int(n)
+  for k in ('galdepth','pixscale_mean','fwhm','airmass','ccdskysb','mjd_obs','ccdzpt','exptime'):
+   bad=~np.isfinite(a[k])|(a[k]<=0)
+   c[k,'bad']+=int(bad.sum())
+   c[k,'bad_aceito']+=int((bad&(a['ccd_cuts']==0)).sum())
+  c['sem_cantos']+=int(((a['ra0']==0)&(a['dec0']==0)).sum())
+ print(c.most_common(28),len(f.read()))
+PY" in /home/pedro/repo/Active/sistematicas-healpix
+exec
+/usr/bin/bash -lc 'export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLBACKEND=Agg MPLCONFIGDIR="$PWD/saidas/mocks/.mpl" TMPDIR="$PWD/saidas/mocks" PYTHONDONTWRITEBYTECODE=1; espera-memoria 1100 && .venv/bin/python - <<'"'PY'
+from src.mocks import *
+from src.dados import carregar_tabela
+from pathlib import Path
+d=carregar_tabela()
+p=Path('saidas/mocks/bin1')
+g=np.load(p/'geometria.npz')
+for k in ['hpix','fpix']: np.testing.assert_array_equal(g[k],d[k])
+f=g['fpix']; alvo=g['cl_pix']
+print(\"max erro LN\",np.max(np.abs(g['cl_recuperado'][2:]/alvo[2:]-1)))
+erros=[]; ds=[]; chaves=set()
+for i in range(50):
+ with np.load(p/f'mock_{i:04d}.npz') as m:
+  assert len(m.files)==12
+  chaves.add(m['delta'].tobytes()[:32])
+  ds.append([np.mean(m['delta']),np.std(m['delta'])])
+  for k in m.files:
+   v=m[k]
+   assert v.shape==f.shape and np.isfinite(v).all()
+   if k.startswith('n_'): assert v.dtype==np.int32 and v.min()>=0
+   if k.startswith('F_'):
+    erros.append(abs(np.average(v,weights=f)-1))
+    assert v.min()>0
+    if i==0: print(k, v.min(),v.max(),v.std())
+   if k=='delta': assert v.min()>-1
+print(len(chaves),np.mean(ds,axis=0),max(erros))
+import glob
+z0,z1,nz=np.loadtxt(glob.glob(\"dados/lrg_xcorr/redshift_dist/main*0.02.txt\")[0],usecols=(0,1,3),unpack=True)
+for a in (-30,30):
+ t=teoria((z0+z1)/2,nz,fnl=a)
+ print(a,t['delta_b'][[2,20,200]],t['cl_pix'][[2,20,200]]/alvo[[2,20,200]])
+PY" in /home/pedro/repo/Active/sistematicas-healpix
+ succeeded in 19396ms:
+total 1792388
+-rw-r--r-- 1 pedro pedro 1835404095 Dec 17 18:15 ccds-annotated-decam-dr9.fits.gz
+[(('annotated', '84'), 6385873), (('ccd_cuts', '0'), 4891222), (('filter', "b'z'"), 2224316), (('filter', "b'g'"), 2164240), (('filter', "b'r'"), 1999784), (('ccd_cuts', '16384'), 576111), (('ccd_cuts', '114688'), 402261), (('ccdzpt', 'bad'), 292571), (('ccd_cuts', '114752'), 221532), (('ccd_cuts', '49216'), 210710), (('ccd_cuts', '116800'), 15922), (('ccd_cuts', '49152'), 11263), (('ccd_cuts', '51264'), 10102), (('ccd_cuts', '114768'), 6588), (('ccd_cuts', '81920'), 5538), (('ccd_cuts', '49232'), 4896), (('ccd_cuts', '116816'), 3621), (('ccd_cuts', '16448'), 2633), (('pixscale_mean', 'bad'), 2467), ('sem_cantos', 2467), (('annotated', '70'), 2467), (('galdepth', 'bad'), 2416), (('ccd_cuts', '49264'), 2029), (('ccd_cuts', '114784'), 2017), (('ccd_cuts', '51280'), 2012), (('ccd_cuts', '49664'), 1957), (('pixscale_mean', 'bad_aceito'), 1645), (('galdepth', 'bad_aceito'), 1629)] 1420
+
+exec
+/usr/bin/bash -lc 'ls -l src; date; free -h' in /home/pedro/repo/Active/sistematicas-healpix
+ succeeded in 0ms:
+total 40
+drwxr-xr-x 1 pedro pedro  136 Dec 17 18:14 __pycache__
+-rw-r--r-- 1 pedro pedro 4292 Dec 17 18:13 dados.py
+-rw-r--r-- 1 pedro pedro 4739 Dec 17 18:14 dobras.py
+-rw-r--r-- 1 pedro pedro 4604 Dec 17 18:11 espectro.py
+-rw-r--r-- 1 pedro pedro 5497 Dec 17 18:14 metodos.py
+-rw-r--r-- 1 pedro pedro 6997 Dec 17 18:11 mocks.py
+Thu Dec 17 18:15:34 -03 2026
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       7.2Gi       653Mi       1.4Gi       9.9Gi       8.1Gi
+Swap:           22Gi       199Mi        22Gi
+
+ succeeded in 10053ms:
+max erro LN 0.002526767686688025
+F_aditiva 0.98049104 1.1281493 0.02139909
+F_degrau 0.9848741 1.0439665 0.0259219
+F_linear 0.91243076 1.42021 0.035739042
+F_nao_linear 0.5765694 1.2079942 0.06676377
+F_nao_local 0.7851227 1.0533751 0.058709465
+50 [1.09369976e-04 3.59413385e-01] 3.874806031589628e-10
+-30 [-1.74364715 -0.03883012 -0.00368723] [0.0164292  0.96154682 0.99631617]
+30 [1.74364715 0.03883012 0.00368723] [3.50372349 1.03920707 1.00369062]
+
+web search: 
+web search: '16384' in https://www.legacysurvey.org/dr9/bitmasks/
+codex
+Os 50 mocks passaram nas verificações de formato, máscara e normalização. Entre ℓ 65 e 500, a média por banda ficou a menos de 2% da teoria. Os cinco testes de dobras passaram. Na tabela de CCDs, encontrei 2.467 linhas sem cantos anotados e vou reconstruir esses retângulos a partir da geometria da câmera.
+web search: 
+web search: 'depth' in https://www.legacysurvey.org/dr9/bitmasks/
+exec
+/usr/bin/bash -lc "curl --max-time 10 -fsSL https://www.legacysurvey.org/dr9/bitmasks/ | grep -iE '16384|depth|ccd_cuts|seeing' | head -28; ls -l src; ls -lh dados/lrg_xcorr/redshift_dist" in /home/pedro/repo/Active/sistematicas-healpix
+ succeeded in 668ms:
+CCD_CUTS
+<li><p><a class="reference internal" href="#ccd-cuts" id="toc-entry-5"><code class="docutils literal">CCD_CUTS</code></a></p></li>
+</section><section id="ccd-cuts"><h2><a class="toc-backref" href="#toc-entry-5" role="doc-backlink"><code class="docutils literal">CCD_CUTS</code></a></h2>
+<p>The <a class="reference external" href="../files/#survey-ccds-camera-dr9-fits-gz">survey CCDs</a> and <a class="reference external" href="../files/#forced-photometry-files-forced-camera-expos-forced-camera-exposure-fits">forced photometry</a> files include a bitmask <code class="docutils literal">ccd_cuts</code> that
+non-zero vales of <code class="docutils literal">ccd_cuts</code> are discarded prior to processing.</p>
+<td><p><code class="docutils literal">SEEING_BAD</code></p></td>
+<td><p>Bad seeing measure: (<em>seeing</em> &lt; 0 arcsec OR <em>seeing</em> &gt; 3.0 arcsec), where, e.g., <code class="docutils literal">seeing</code> = <code class="docutils literal">fwhm</code> <span class="math">\(\times\)</span> 0.262 for DECam</p></td>
+<td><p><code class="docutils literal">DEPTH_CUT</code></p></td>
+<td><p>Depth cut code (this is run after the other cuts)</p></td>
+<p>Some of the exact values used to create the <code class="docutils literal">CCD_CUTS</code> bitmask are recorded in the <code class="docutils literal">legacyzpts</code> code for <a class="reference external" href="https://github.com/legacysurvey/legacypipe/blob/ac568487758f800e1ab5958d1d1de5582da22210/py/legacyzpts/psfzpt_cuts.py#L291">90Prime</a>, <a class="reference external" href="https://github.com/legacysurvey/legacypipe/blob/ac568487758f800e1ab5958d1d1de5582da22210/py/legacyzpts/psfzpt_cuts.py#L279">Mosaic-3</a> and <a class="reference external" href="https://github.com/legacysurvey/legacypipe/blob/ac568487758f800e1ab5958d1d1de5582da22210/py/legacyzpts/psfzpt_cuts.py#L304">DECam</a>.</p>
+total 40
+drwxr-xr-x 1 pedro pedro  136 Dec 17 18:14 __pycache__
+-rw-r--r-- 1 pedro pedro 4292 Dec 17 18:13 dados.py
+-rw-r--r-- 1 pedro pedro 4739 Dec 17 18:14 dobras.py
+-rw-r--r-- 1 pedro pedro 4604 Dec 17 18:11 espectro.py
+-rw-r--r-- 1 pedro pedro 5497 Dec 17 18:14 metodos.py
+-rw-r--r-- 1 pedro pedro 6997 Dec 17 18:11 mocks.py
+total 12K
+-rw-r--r-- 1 pedro pedro  521 Dec 17 18:10 README.txt
+-rw-r--r-- 1 pedro pedro 7.6K Dec 17 18:10 main_lrg_pz_dndz_iron_v0.4_dz_0.02.txt
+
+exec
+/usr/bin/bash -lc "cat > src/exposicoes.py <<'PY'
+\"\"\"Índice esparso de CCDs DECam por centro de pixel HEALPix RING.\"\"\"
+
+import gzip
+
+import healpy as hp
+import numpy as np
+import pandas as pd
+from astropy.io import fits
+from scipy.spatial import cKDTree
+
+
+def ler_lotes(caminho, lote=65536):
+    \"\"\"Percorre uma vez a tabela binária fixa DR9, sem expandir 4 GB em RAM.
+
+    Lê os campos brutos em big endian. O tipo lógico FITS é ASCII T/F.
+    Só se aplica ao layout sem escalas e sem heap do catálogo DECam.
+    \"\"\"
+    with gzip.open(caminho, 'rb') as f:
+        primario = fits.Header.fromfile(f)
+        hdr = fits.Header.fromfile(f)
+        if (primario['NAXIS'] or hdr['XTENSION'] "'!= '"'BINTABLE' or hdr['PCOUNT']
+                or any(k.startswith(('TZERO', 'TSCAL')) for k in hdr)):
+            raise ValueError(\"Layout FITS incompatível\")
+        colunas = [fits.Column(name=hdr[f'TTYPE{i}'], format=hdr[f'TFORM{i}'])
+                   for i in range(1, hdr['TFIELDS']+1)]
+        dt = fits.ColDefs(colunas).dtype.newbyteorder('>')
+        if dt.itemsize "'!= hdr['"'NAXIS1']:
+            raise ValueError(\"Tamanho de registro incompatível\")
+        for inicio in range(0, hdr['NAXIS2'], lote):
+            n = min(lote, hdr['NAXIS2'] - inicio)
+            dados = f.read(n*dt.itemsize)
+            if len(dados) "'!= n*dt.itemsize:
+                raise EOFError("Catálogo incompleto")
+            yield inicio, np.frombuffer(dados, dtype=dt)
+        f.read()  # força a verificação CRC do gzip
+
+
+def _cantos(a):
+    """Vetores unitários nos quatro cantos. Sem anotação, usa WCS linear."""
+    ra = np.column_stack([a[f'"'ra{i}'] for i in range(4)])
+    dec = np.column_stack([a[f'dec{i}'] for i in range(4)])
+    v = hp.ang2vec(ra.ravel(), dec.ravel(), lonlat=True).reshape(-1, 4, 3)
+    falta = a['annotated'] "'!= ord('"'T')
+    if falta.any():
+        b = a[falta]
+        lon, lat = np.deg2rad(b['ra']), np.deg2rad(b['dec'])
+        centro = hp.ang2vec(b['ra'], b['dec'], lonlat=True)
+        leste = np.column_stack([-np.sin(lon), np.cos(lon), np.zeros_like(lat)])
+        norte = np.cross(centro, leste)
+        x = (b['width'][:, None]-1) * np.array([-.5, -.5, .5, .5])
+        y = (b['height'][:, None]-1) * np.array([-.5, .5, .5, -.5])
+        dx = np.deg2rad(b['cd1_1'][:, None]*x + b['cd1_2'][:, None]*y)
+        dy = np.deg2rad(b['cd2_1'][:, None]*x + b['cd2_2'][:, None]*y)
+        r = centro[:, None] + dx[..., None]*leste[:, None] + dy[..., None]*norte[:, None]
+        v[falta] = r / np.linalg.norm(r, axis=2, keepdims=True)
+    return v
+
+
+def coberturas(arvore, cantos):
+    \"\"\"Pares (linha do pixel, linha do CCD) por inclusão do centro.
+
+    Busca por corda na esfera 3D e teste dos quatro semiespaços do
+    quadrilátero convexo de arcos de grandes círculos. Funciona em RA=0.
+    Ignora a curvatura das bordas, máscaras internas e pixels só tangenciados.
+    \"\"\"
+    centros = cantos.mean(axis=1)
+    centros /= np.linalg.norm(centros, axis=1, keepdims=True)
+    raios = np.linalg.norm(cantos-centros[:, None], axis=2).max(axis=1)
+    if not np.all((raios > 0) & (raios < .02)):
+        raise ValueError(\"Geometria de CCD inválida\")
+    candidatos = arvore.query_ball_point(centros, raios+1e-12)
+    tamanhos = np.fromiter(map(len, candidatos), int, len(cantos))
+    ccd = np.repeat(np.arange(len(cantos)), tamanhos)
+    px = np.fromiter((p for lista in candidatos for p in lista), np.int32, len(ccd))
+    normais = np.cross(cantos, np.roll(cantos, -1, axis=1))
+    sentido = np.sign(np.einsum('ijk,ik->ij', normais, centros))
+    proj = np.einsum('ijk,ik->ij', normais[ccd], arvore.data[px])
+    dentro = np.all(proj*sentido[ccd] >= -1e-15, axis=1)
+    return px[dentro], ccd[dentro]
+
+
+TIPOS = np.dtype([
+    ('linha_fits', 'i4'), ('expnum', 'i8'), ('ccdname', 'S3'), ('banda', 'S1'),
+    ('fwhm', 'f4'), ('seeing', 'f4'), ('ccdskysb', 'f4'), ('ccdzpt', 'f4'),
+    ('exptime', 'f4'), ('airmass', 'f4'), ('mjd_obs', 'f8'), ('galdepth', 'f4'),
+    ('ccd_cuts', 'i8'), ('annotated', '?'),
+])
+
+
+def _compactar(a, linhas, inicio):
+    \"\"\"Guarda só CCDs com interseção e conserva a linha original (base 0).\"\"\"
+    b = a[linhas]
+    t = np.empty(len(b), dtype=TIPOS)
+    for k in ('expnum', 'ccdname', 'fwhm', 'ccdskysb', 'ccdzpt', 'exptime',
+              'airmass', 'mjd_obs', 'galdepth', 'ccd_cuts'):
+        t[k] = b[k]
+    t['linha_fits'] = inicio + linhas
+    t['banda'] = b['filter']
+    t['annotated'] = b['annotated'] == ord('T')
+    t['seeing'] = b['fwhm'] * np.where(t['annotated'], b['pixscale_mean'], .262)
+    for k in ('fwhm', 'seeing', 'ccdskysb', 'ccdzpt', 'exptime', 'airmass', 'mjd_obs', 'galdepth'):
+        t[k][~np.isfinite(t[k]) | (t[k] <= 0)] = np.nan
+    t['galdepth'][~t['annotated']] = np.nan
+    return t
+
+
+def montar(caminho, hpix, nside=256, lote=65536):
+    \"\"\"Devolve ptr, idx, tabela e número total de CCDs lidos.\"\"\"
+    arvore = cKDTree(np.column_stack(hp.pix2vec(nside, hpix)))
+    pixels, indices, partes = [], [], []
+    offset = 0
+    for inicio, a in ler_lotes(caminho, lote):
+        px, ccd = coberturas(arvore, _cantos(a))
+        linhas, inverso = np.unique(ccd, return_inverse=True)
+        partes.append(_compactar(a, linhas, inicio))
+        indices.append((offset+inverso).astype('i4'))
+        pixels.append(px)
+        offset += len(linhas)
+        total = inicio + len(a)
+        if inicio % (20*lote) == 0:
+            print(f'{total:,} CCDs lidos, {offset:,} com cobertura', flush=True)
+    tabela = np.concatenate(partes)
+    del partes
+    px = np.concatenate(pixels)
+    idx = np.concatenate(indices)
+    ptr = np.r_[0, np.cumsum(np.bincount(px, minlength=len(hpix)), dtype=np.int64)]
+    # Ordem por pixel e exposição. Em interseções repetidas, prioriza o CCD aceito.
+    ordem = np.lexsort((tabela['ccd_cuts'][idx] "'!= 0, tabela['"'expnum'][idx], px))
+    return ptr, idx[ordem], tabela, total
+
+
+def resumir(ptr, idx, tabela):
+    \"\"\"Conta visitas distintas por banda, incluindo rejeitadas no denominador.
+
+    Quantis e desvio padrão populacional do MJD só usam visitas aceitas.
+    Sem dados válidos, a estatística fica NaN e a contagem fica zero.
+    \"\"\"
+    n = len(ptr)-1
+    px = np.repeat(np.arange(n, dtype='i4'), np.diff(ptr))
+    exp = tabela['expnum'][idx]
+    unico = np.r_[True, (px[1:] "'!= px[:-1]) | (exp[1:] != exp[:-1])] if len(px) else []
+    px, idx = px[unico], idx[unico]
+    saida = {}
+    for banda in '"'grz':
+        sel = tabela['banda'][idx] == banda.encode()
+        p = px[sel]
+        visitas = tabela[idx[sel]]
+        aceitas = visitas['ccd_cuts'] == 0
+        num = np.bincount(p, minlength=n).astype('i4')
+        boas = np.bincount(p[aceitas], minlength=n).astype('i4')
+        frac = np.full(n, np.nan, dtype='f4')
+        np.divide(num-boas, num, out=frac, where=num > 0)
+        saida[f'n_exp_{banda}'] = num
+        saida[f'n_aceitas_{banda}'] = boas
+        saida[f'frac_ruins_{banda}'] = frac
+        dados = pd.DataFrame({k: visitas[k][aceitas] for k in ('seeing', 'galdepth', 'mjd_obs')})
+        grupos = dados.groupby(p[aceitas], sort=False)
+        std = grupos['mjd_obs'].std(ddof=0)
+        saida[f'sigma_mjd_{banda}'] = std.reindex(range(n)).to_numpy('f4')
+        for k in ('seeing', 'galdepth'):
+            q = grupos[k].quantile([.1, .5, .9]).unstack().reindex(index=range(n), columns=[.1, .5, .9])
+            for quantil in (10, 50, 90):
+                saida[f'{k}_q{quantil}_{banda}'] = q[quantil/100].to_numpy('f4')
+    return saida
+PY
+cat > scripts/montar_exposicoes.py <<'PY'
+\"\"\"Constrói CSR e resumos por pixel da máscara Main LRG do bin 1.\"\"\"
+
+import argparse
+import json
+from pathlib import Path
+import sys
+
+import numpy as np
+
+RAIZ = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RAIZ))
+
+from src.dados import carregar_tabela
+from src.exposicoes import montar, resumir
+
+
+def executar(args):
+    d = carregar_tabela(bin=1)
+    h = d['hpix']
+    pasta = args.saida
+    pasta.mkdir(parents=True, exist_ok=True)
+    ptr, idx, tabela, total = montar(args.catalogo, h, d['nside'], args.lote)
+    np.save(pasta/'ccds.npy', tabela, allow_pickle=False)
+    np.savez_compressed(pasta/'csr.npz', hpix=h, ptr=ptr, idx=idx)
+    res = resumir(ptr, idx, tabela)
+    np.savez_compressed(pasta/'resumos.npz', hpix=h, **res)
+    info = dict(catalogo=args.catalogo.name, nside=d['nside'], ordem='RING',
+                pixels=len(h), com_ccd=int(np.count_nonzero(np.diff(ptr))), lidos=total,
+                ccds=len(tabela), exposicoes=len(np.unique(tabela['expnum'])), pares=len(idx),
+                sem_anotacao=int((~tabela['annotated']).sum()),
+                geometria='Centro HEALPix no quadrilátero do CCD. Sem cantos, WCS linear local.',
+                indice='ccds.npy[idx[ptr[i]:ptr[i+1]]] para hpix[i]. linha_fits começa em 0.',
+                unidades=dict(fwhm='pixel', seeing='arcsec', ccdskysb='mag/arcsec²', ccdzpt='mag AB',
+                              exptime='s', mjd_obs='dias', galdepth='mag AB a 5 sigma'),
+                resumos='Uma visita por expnum e pixel. Ruim se ccd_cuts "'!= 0, inclusive corte de profundidade. '"'
+                        'Quantis e sigma_mjd (ddof=0) usam aceitas. NaN indica falta de medida.')
+    for b in 'grz':
+        info[b] = dict(visitas=int(res[f'n_exp_{b}'].sum()), aceitas=int(res[f'n_aceitas_{b}'].sum()),
+                       pixels_aceitos=int((res[f'n_aceitas_{b}'] > 0).sum()))
+    texto = json.dumps(info, indent=2, ensure_ascii=False)
+    (pasta/'meta.json').write_text(texto+'\\n')
+    print(texto)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--catalogo', type=Path,
+                        default=RAIZ/'dados/ccds/ccds-annotated-decam-dr9.fits.gz')
+    parser.add_argument('--saida', type=Path, default=RAIZ/'saidas/exposicoes')
+    parser.add_argument('--lote', type=int, default=65536)
+    args = parser.parse_args()
+    if args.lote < 1:
+        parser.error(\"O tamanho do lote deve ser positivo\")
+    executar(args)
+PY
+export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLBACKEND=Agg MPLCONFIGDIR=\""'$PWD/saidas/mocks/.mpl" TMPDIR="$PWD/saidas/mocks" PYTHONDONTWRITEBYTECODE=1; espera-memoria 2500 && time .venv/bin/python scripts/montar_exposicoes.py' in /home/pedro/repo/Active/sistematicas-healpix
+exec
+/usr/bin/bash -lc "date; ls -l src; ls -l scripts; ls -lh saidas/exposicoes; grep -A10 'def regioes' src/dados.py; free -h; git status --short" in /home/pedro/repo/Active/sistematicas-healpix
+ succeeded in 0ms:
+Thu Dec 17 18:17:06 -03 2026
+total 48
+drwxr-xr-x 1 pedro pedro  136 Dec 17 18:14 __pycache__
+-rw-r--r-- 1 pedro pedro 4292 Dec 17 18:13 dados.py
+-rw-r--r-- 1 pedro pedro 4739 Dec 17 18:14 dobras.py
+-rw-r--r-- 1 pedro pedro 4604 Dec 17 18:11 espectro.py
+-rw-r--r-- 1 pedro pedro 7442 Dec 17 18:16 exposicoes.py
+-rw-r--r-- 1 pedro pedro 5497 Dec 17 18:14 metodos.py
+-rw-r--r-- 1 pedro pedro 6997 Dec 17 18:11 mocks.py
+total 20
+drwxr-xr-x 1 pedro pedro   66 Dec 17 18:16 __pycache__
+-rw-r--r-- 1 pedro pedro 8511 Dec 17 18:13 gerar_mocks.py
+-rw-r--r-- 1 pedro pedro 2489 Dec 17 18:16 montar_exposicoes.py
+-rw-r--r-- 1 pedro pedro 2853 Dec 17 18:16 rodar_referencias.py
+total 0
+def regioes(ra, dec, hpix):
+    """norte = BASS/MzLS (DEC > 32.375 no hemisfério galáctico norte); DES pelo mapa público."""
+    des = hp.read_map(DES, verbose=False) if "verbose" in hp.read_map.__code__.co_varnames else hp.read_map(DES)
+    em_des = des[hpix] > 0
+    l, b = hp.Rotator(coord=["C", "G"])(np.radians(90 - dec), np.radians(ra))
+    ngc = b > 0     # colatitude galáctica < 90° ⇒ hemisfério norte
+    norte = (dec > 32.375) & ngc
+    r = np.full(len(hpix), "decals", dtype=object)
+    r[norte] = "norte"
+    r[em_des & ~norte] = "des"
+    return r
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       7.2Gi       604Mi       1.4Gi       9.8Gi       8.1Gi
+Swap:           22Gi       199Mi        22Gi
+ M codex/codex-rodada1.log
+ M scripts/gerar_mocks.py
+?? scripts/montar_exposicoes.py
+?? src/dobras.py
+?? src/exposicoes.py
+?? tests/
+
+exec
+/usr/bin/bash -lc "ls -lh saidas/exposicoes; ls -l codex; git diff --stat; ls -lh scripts; cat src/dobras.py; grep -nE 'blocos|dobras' scripts/rodar_referencias.py; free -h" in /home/pedro/repo/Active/sistematicas-healpix
+ succeeded in 0ms:
+total 0
+total 192
+-rw-r--r-- 1 pedro pedro   6800 Dec 17 18:06 PASSAGEM-CODEX-1.md
+-rw-r--r-- 1 pedro pedro 188072 Dec 17 18:17 codex-rodada1.log
+ codex/codex-rodada1.log | 910 ++++++++++++++++++++++++++++++++++++++++++++++++
+ scripts/gerar_mocks.py  |  26 +-
+ 2 files changed, 913 insertions(+), 23 deletions(-)
+total 20K
+drwxr-xr-x 1 pedro pedro   66 Dec 17 18:16 __pycache__
+-rw-r--r-- 1 pedro pedro 8.4K Dec 17 18:13 gerar_mocks.py
+-rw-r--r-- 1 pedro pedro 2.5K Dec 17 18:16 montar_exposicoes.py
+-rw-r--r-- 1 pedro pedro 2.8K Dec 17 18:16 rodar_referencias.py
+"""Partições RING sem uso das contagens de galáxias."""
+
+import healpy as hp
+import numpy as np
+
+
+def _validar(hpix, k):
+    if np.ndim(hpix) != 1 or not isinstance(k, (int, np.integer)) or not 2 <= k <= len(hpix):
+        raise ValueError("Use um vetor de pixels e 2 <= k <= número de pixels")
+
+
+def aleatorias(hpix, k, semente):
+    """Cada dobra tem piso ou teto de N/k pixels."""
+    _validar(hpix, k)
+    return np.random.default_rng(semente).permutation(len(hpix)) % k
+
+
+def regioes(hpix, rotulo_regiao):
+    """Uma dobra por rótulo, na ordem de np.unique(rotulo_regiao)."""
+    r = np.asarray(rotulo_regiao)
+    if r.shape != np.shape(hpix) or r.ndim != 1:
+        raise ValueError("Forneça um rótulo por pixel")
+    if r.dtype.kind in 'fc' and not np.isfinite(r).all():
+        raise ValueError("Região desconhecida")
+    nomes, inverso = np.unique(r, return_inverse=True)
+    _validar(hpix, len(nomes))
+    return inverso
+
+
+def _mapas_dr9(hpix, nside):
+    """Lê apenas os atributos necessários, inclusive para submáscaras."""
+    from .dados import TABELA
+    import fitsio
+
+    if nside != 256:
+        raise ValueError("Forneça profundidade e ebv para outros nside")
+    t = fitsio.read(TABELA, columns=['HPXPIXEL', 'GALDEPTH_Z', 'EBV'])
+    indice = np.full(hp.nside2npix(nside), -1, int)
+    indice[t['HPXPIXEL']] = np.arange(len(t))
+    i = indice[hpix]
+    if (i < 0).any():
+        raise ValueError("Pixels fora do DR9. Forneça profundidade e ebv")
+    # O logaritmo usado para obter magnitudes preserva os quantis.
+    return t['GALDEPTH_Z'][i], t['EBV'][i]
+
+
+def _distribuir(inverso, k, semente, mapas):
+    """Minimiza de forma gulosa o desequilíbrio quadrático das marginais."""
+    rng = np.random.default_rng(semente)
+    tamanhos = np.bincount(inverso)
+    perfis = [tamanhos[:, None]]
+    for x in mapas:
+        if np.shape(x) != inverso.shape or not np.isfinite(x).all():
+            raise ValueError("Forneça mapas finitos alinhados a hpix")
+        cortes = np.unique(np.quantile(x, np.arange(1, 10)/10))
+        q = np.searchsorted(cortes, x)
+        hist = np.bincount(10*inverso + q, minlength=10*len(tamanhos))
+        perfis.append(hist.reshape(-1, 10))
+    perfis = np.column_stack(perfis).astype(float)
+    # Peso total de uma marginal uniforme comparável ao do tamanho.
+    perfis[:, 1:] *= np.sqrt(10.)
+    ordem = np.argsort(-np.linalg.norm(perfis, axis=1)*rng.uniform(.85, 1.15, len(perfis)))
+    carga = np.zeros((k, perfis.shape[1]))
+    grupos = np.empty(len(perfis), int)
+    for i in ordem:
+        # A parcela ||perfil||² do custo incremental é igual para todas as dobras.
+        custo = carga @ perfis[i]
+        j = rng.choice(np.flatnonzero(custo == custo.min()))
+        grupos[i] = j
+        carga[j] += perfis[i]
+    return grupos
+
+
+def blocos(hpix, nside_pai, k, semente, faixa=0, *, nside=256, profundidade=None, ebv=None):
+    """Agrupa filhos por pai e equilibra tamanho, profundidade e E(B−V).
+
+    Sem mapas explícitos usa GALDEPTH_Z e EBV do DR9. Sem faixa devolve
+    apenas dobras. Para faixa > 0 devolve (dobras, exclusao) com forma
+    de exclusao (k, N). Treino j = (dobras != j) & ~exclusao[j].
+    A vizinhança atravessa buracos da máscara. O teste nunca é excluído.
+    """
+    _validar(hpix, k)
+    h = np.asarray(hpix)
+    if not (hp.isnsideok(nside, nest=True) and hp.isnsideok(nside_pai, nest=True)
+            and nside_pai <= nside):
+        raise ValueError("nside e nside_pai devem ser potências de 2 com nside_pai <= nside")
+    if h.dtype.kind not in 'iu' or (h < 0).any() or (h >= hp.nside2npix(nside)).any():
+        raise ValueError("Índice RING inválido")
+    if not isinstance(faixa, (int, np.integer)) or faixa < 0:
+        raise ValueError("faixa deve ser um inteiro não negativo")
+    pais, inv = np.unique(hp.ring2nest(nside, h)//(nside//nside_pai)**2, return_inverse=True)
+    if len(pais) < k:
+        raise ValueError("Menos pixels-pai que dobras")
+    if profundidade is None and ebv is None:
+        profundidade, ebv = _mapas_dr9(h, nside)
+    grupos = _distribuir(inv, k, semente, (profundidade, ebv))
+    dobras = grupos[inv]
+    if not faixa:
+        return dobras
+    exclusao = np.empty((k, len(h)), bool)
+    for j in range(k):
+        borda = pais[grupos == j]
+        visitado = np.zeros(hp.nside2npix(nside_pai), bool)
+        visitado[borda] = True
+        for _ in range(faixa):
+            viz = np.unique(hp.get_all_neighbours(nside_pai, borda, nest=True))
+            viz = viz[viz >= 0]
+            borda = viz[~visitado[viz]]
+            visitado[borda] = True
+            if not len(borda):
+                break
+        exclusao[j] = visitado[pais][inv] & (dobras != j)
+    return dobras, exclusao
+27:    dobras = rng.integers(0, 5, len(n))          # pixels aleatórios, como no paper
+28:else:                                            # blocos: pais de nside NS sorteados em 5 dobras
+32:    dobras = rng.integers(0, 5, len(u))[inv]
+46:    Fs[m] = prever_fora_da_dobra(m, n, fpix, s, dobras, sementes=sementes)
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       7.3Gi       703Mi       1.4Gi       9.6Gi       8.0Gi
+Swap:           22Gi       199Mi        22Gi
+
+codex
+A conferência com o Astropy confirmou a fronteira usada no degrau de calibração. O processamento das exposições já passou de 4 milhões de CCDs e segue dentro da memória disponível. Vou comparar uma amostra das associações com o teste de polígonos do HEALPix e conferir os resumos por banda.
+exec
+/usr/bin/bash -lc "ls -lh saidas/exposicoes; grep -A7 'def regioes' src/dados.py; free -h; ls scripts; ls tests" in /home/pedro/repo/Active/sistematicas-healpix
+ succeeded in 0ms:
+total 0
+def regioes(ra, dec, hpix):
+    """norte = BASS/MzLS (DEC > 32.375 no hemisfério galáctico norte); DES pelo mapa público."""
+    des = hp.read_map(DES, verbose=False) if "verbose" in hp.read_map.__code__.co_varnames else hp.read_map(DES)
+    em_des = des[hpix] > 0
+    l, b = hp.Rotator(coord=["C", "G"])(np.radians(90 - dec), np.radians(ra))
+    ngc = b > 0     # colatitude galáctica < 90° ⇒ hemisfério norte
+    norte = (dec > 32.375) & ngc
+    r = np.full(len(hpix), "decals", dtype=object)
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       7.4Gi       625Mi       1.4Gi       9.6Gi       7.8Gi
+Swap:           22Gi       200Mi        22Gi
+__pycache__
+gerar_mocks.py
+montar_exposicoes.py
+rodar_referencias.py
+test_dobras.py
+
+ succeeded in 40385ms:
+65,536 CCDs lidos, 46,896 com cobertura
+1,376,256 CCDs lidos, 1,034,334 com cobertura
+2,686,976 CCDs lidos, 2,022,054 com cobertura
+3,997,696 CCDs lidos, 2,993,095 com cobertura
+5,308,416 CCDs lidos, 4,018,581 com cobertura
+{
+  "catalogo": "ccds-annotated-decam-dr9.fits.gz",
+  "nside": 256,
+  "ordem": "RING",
+  "pixels": 371337,
+  "com_ccd": 279740,
+  "lidos": 6388340,
+  "ccds": 4914345,
+  "exposicoes": 99771,
+  "pares": 5058309,
+  "sem_anotacao": 1965,
+  "geometria": "Centro HEALPix no quadrilátero do CCD. Sem cantos, WCS linear local.",
+  "indice": "ccds.npy[idx[ptr[i]:ptr[i+1]]] para hpix[i]. linha_fits começa em 0.",
+  "unidades": {
+    "fwhm": "pixel",
+    "seeing": "arcsec",
+    "ccdskysb": "mag/arcsec²",
+    "ccdzpt": "mag AB",
+    "exptime": "s",
+    "mjd_obs": "dias",
+    "galdepth": "mag AB a 5 sigma"
+  },
+  "resumos": "Uma visita por expnum e pixel. Ruim se ccd_cuts != 0, inclusive corte de profundidade. Quantis e sigma_mjd (ddof=0) usam aceitas. NaN indica falta de medida.",
+  "g": {
+    "visitas": 1673850,
+    "aceitas": 1383912,
+    "pixels_aceitos": 279236
+  },
+  "r": {
+    "visitas": 1573455,
+    "aceitas": 1322453,
+    "pixels_aceitos": 279343
+  },
+  "z": {
+    "visitas": 1811004,
+    "aceitas": 1408433,
+    "pixels_aceitos": 279342
+  }
+}
+
+real	0m40.504s
+user	0m35.990s
+sys	0m3.076s
+
+exec
+/usr/bin/bash -lc 'export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLBACKEND=Agg MPLCONFIGDIR="$PWD/saidas/mocks/.mpl" TMPDIR="$PWD/saidas/mocks" PYTHONDONTWRITEBYTECODE=1; espera-memoria 1700 && .venv/bin/python - <<'"'PY'
+import numpy as np, healpy as hp
+from src.mocks import norte_dr9
+from src.dados import carregar_tabela
+from src.exposicoes import ler_lotes,_cantos
+from pathlib import Path
+from scipy.stats import spearmanr
+p=Path('saidas/exposicoes')
+a=np.load(p/'csr.npz')
+r=np.load(p/'resumos.npz')
+t=np.load(p/'ccds.npy',mmap_mode='r')
+ptr,idx,h=a['ptr'],a['idx'],a['hpix']
+d=carregar_tabela()
+np.testing.assert_array_equal(d['hpix'],h)
+np.testing.assert_array_equal(h,r['hpix'])
+assert ptr[0]==0 and ptr[-1]==len(idx) and (np.diff(ptr)>=0).all()
+assert np.bincount(idx,minlength=len(t)).min()>0 and idx.max()<len(t)
+n=norte_dr9(h)
+print('Norte/Sul com CCD:',((np.diff(ptr)>0)&n).sum(),((np.diff(ptr)>0)&~n).sum(),(~n).sum())
+print('dados ausentes',[(k,int(np.isnan(t[k]).sum())) for k in t.dtype.names if t.dtype[k].kind=='f'])
+print('contagens',np.percentile(np.diff(ptr),[0,50,90,99,100]))
+rng=np.random.default_rng(54)
+for b in 'grz':
+ ok=(r['n_aceitas_'+b]>0)&~n
+ print(b,np.median(r['n_aceitas_'+b][ok]),spearmanr(r['n_aceitas_'+b][ok],d['s'][ok,d['nomes'].index('NOBS_'+b.upper())]).statistic,np.nanmedian(r['seeing_q50_'+b]), np.nanmedian(r['galdepth_q50_'+b]))
+ for i in rng.choice(len(h),500,replace=False):
+  v=t[idx[ptr[i]:ptr[i+1]]]
+  v=v[v['banda']==b.encode()]
+  assert len(v)==r['n_exp_'+b][i]
+  boas=v[v['ccd_cuts']==0]
+  assert len(boas)==r['n_aceitas_'+b][i]
+  if len(v): np.testing.assert_allclose(1-len(boas)/len(v),r['frac_ruins_'+b][i],atol=1e-6)
+  if len(boas):
+   np.testing.assert_allclose(np.std(boas['mjd_obs']),r['sigma_mjd_'+b][i],rtol=1e-5,atol=1e-6)
+   for k in ('seeing','galdepth'):
+    np.testing.assert_allclose(np.nanquantile(boas[k],[.1,.5,.9]),[r[f'{k}_q{q}_{b}'][i] for q in [10,50,90]],rtol=1e-6)
+print('Resumos OK',flush=True)
+mask=np.zeros(hp.nside2npix(256),bool);mask[h]=True
+ordem=np.argsort(idx,kind='stable')
+pp=np.r_[0,np.cumsum(np.bincount(idx))]
+pixels=np.repeat(h,np.diff(ptr))[ordem]
+total=0; pares=0
+for offset, lote in ler_lotes(next(Path('dados/ccds').glob('*.gz'))):
+ ii=rng.choice(len(lote),100,replace=False)
+ cantos=_cantos(lote[ii])
+ for j,v in zip(ii,cantos):
+  fila=offset+j
+  i=np.searchsorted(t['linha_fits'],fila)
+  px=hp.query_polygon(256,v,inclusive=False)
+  px=px[mask[px]]
+  obs=pixels[pp[i]:pp[i+1]] if i<len(t) and t['linha_fits'][i]==fila else np.array([],dtype='i8')
+  np.testing.assert_array_equal(np.sort(obs),np.sort(px))
+  total+=1; pares+=len(px)
+print('Consulta independente',total,pares)
+PY" in /home/pedro/repo/Active/sistematicas-healpix
+exec
+/usr/bin/bash -lc 'export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLBACKEND=Agg MPLCONFIGDIR="$PWD/saidas/mocks/.mpl" TMPDIR="$PWD/saidas/mocks" PYTHONDONTWRITEBYTECODE=1; espera-memoria 1000 && .venv/bin/python - <<'"'PY'
+from scripts.gerar_mocks import *
+d=carregar_tabela()
+teo,f,beta=preparar(d,2,0)
+meta=json.load(open('saidas/mocks/bin1/meta.json'))['config']
+print(hash_arrays(teo['cl_gauss'], *f.values())==meta['sha256_modelo'])
+print(np.max(abs(beta-np.array(meta['beta_padronizado']))))
+h=d['hpix']
+n=mocks.norte_dr9(h); des=fits.getdata(BASE/'misc/hp_in_des_256_ring.fits.gz')['in_des'][h]
+print('Regiões',n.sum(),(des&~n).sum(),(~des&~n).sum(),(n&des).sum())
+PY
+ls -lh saidas/exposicoes; git status --short" in /home/pedro/repo/Active/sistematicas-healpix
+ succeeded in 4520ms:
+True
+0.0
+Regiões 96570 96259 178508 0
+total 317M
+-rw-r--r-- 1 pedro pedro 286M Dec 17 18:17 ccds.npy
+-rw-r--r-- 1 pedro pedro  13M Dec 17 18:17 csr.npz
+-rw-r--r-- 1 pedro pedro 1.1K Dec 17 18:17 meta.json
+-rw-r--r-- 1 pedro pedro  19M Dec 17 18:17 resumos.npz
+ M codex/codex-rodada1.log
+ M scripts/gerar_mocks.py
+?? scripts/montar_exposicoes.py
+?? src/dobras.py
+?? src/exposicoes.py
+?? tests/
+
+exec
+/usr/bin/bash -lc "ps -eo pid,etime,pcpu,rss,comm | grep -E 'python|codex' | head -25; date; ls -lh dados/lrg_xcorr/redshift_dist; grep -nE 'ngc|Rotator' src/dados.py; ls -lh codex" in /home/pedro/repo/Active/sistematicas-healpix
+ succeeded in 0ms:
+      1       00:00  0.0 12704 codex
+Thu Dec 17 18:18:20 -03 2026
+total 12K
+-rw-r--r-- 1 pedro pedro  521 Dec 17 18:10 README.txt
+-rw-r--r-- 1 pedro pedro 7.6K Dec 17 18:10 main_lrg_pz_dndz_iron_v0.4_dz_0.02.txt
+57:    l, b = hp.Rotator(coord=["C", "G"])(np.radians(90 - dec), np.radians(ra))
+58:    ngc = b > 0     # colatitude galáctica < 90° ⇒ hemisfério norte
+59:    norte = (dec > 32.375) & ngc
+total 208K
+-rw-r--r-- 1 pedro pedro 6.7K Dec 17 18:06 PASSAGEM-CODEX-1.md
+-rw-r--r-- 1 pedro pedro 197K Dec 17 18:18 codex-rodada1.log
+
+apply patch
+patch: completed
+/home/pedro/repo/Active/sistematicas-healpix/scripts/gerar_mocks.py
+diff --git a/scripts/gerar_mocks.py b/scripts/gerar_mocks.py
+index 8549c4b0c70aec6d0e8bc1bb4cb9330eb1ddcf8e..16d6950e3a38ea50e8fa72741ccbdf5dfced81f5
+--- a/scripts/gerar_mocks.py
++++ b/scripts/gerar_mocks.py
+@@ -24,6 +24,11 @@
+ BASE = RAIZ / 'dados/lrg_xcorr'
+ NZ = BASE / 'redshift_dist/main_lrg_pz_dndz_iron_v0.4_dz_0.02.txt'
+ GAIA = BASE / 'misc/pixweight-dr7.1-0.22.0_stardens_64_ring.fits'
++DES = BASE / 'misc/hp_in_des_256_ring.fits.gz'
++
++
++def atributos(d):
++    return (d['s'][:, d['nomes'].index(k)] for k in ('GALDEPTH_Z', 'PSFSIZE_Z', 'EBV'))
+ 
+ 
+ def preparar(d, b, fnl):
+@@ -85,7 +90,8 @@
+         linhas = (len(grupos)+2)//3
+         fig, axes = plt.subplots(linhas, 3, figsize=(11, 2.2*linhas+.7), layout='constrained',
+                                  squeeze=False)
+-        fig.suptitle(f'LRG • bin 1   |   {nome.replace("_", " ")}   |   densidade relativa',
++        titulo = nome.replace('nao_', 'não ')
++        fig.suptitle(f'LRG • bin 1   |   {titulo}   |   densidade relativa',
+                      weight='bold')
+         desvios = []
+         for ax, rotulo, (j, area, ok, x) in zip(axes.flat, d['nomes'], grupos):
+@@ -118,7 +124,7 @@
+     pasta, figs = args.saida, args.figuras
+     pasta.mkdir(parents=True, exist_ok=True)
+     figs.mkdir(parents=True, exist_ok=True)
+-    d = carregar_tabela(bin=1, nside=256)
++    d = carregar_tabela(bin=1)
+     h, fp, nside = d['hpix'], np.asarray(d['fpix'], float), d['nside']
+     nbar = d['n'].sum()/fp.sum()
+     teo, fatores, beta = preparar(d, args.b, args.fnl)
+@@ -144,7 +150,10 @@
+         raise ValueError("Mocks sem metadados. Escolha outra --saida")
+     dados_meta = dict(config=config, sementes=list(sementes), completo=False)
+     meta.write_text(json.dumps(dados_meta, indent=2))
+-    np.savez(pasta/'geometria.npz', hpix=h, fpix=fp, **teo)
++    # Mesma fronteira usada no degrau e os rótulos públicos de DES.
++    des = fits.getdata(DES)['in_des'][h]
++    regiao = np.where(mocks.norte_dr9(h, nside), 'norte', np.where(des, 'des', 'decals'))
++    np.savez_compressed(pasta/'geometria.npz', hpix=h, fpix=fp, regiao=regiao, **teo)
+     cls = []
+     somas = {k: np.zeros(len(h)) for k in fatores}
+     totais = []
+
+exec
+/usr/bin/bash -lc 'grep -B3 -A4 titulo scripts/gerar_mocks.py; export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLBACKEND=Agg MPLCONFIGDIR="$PWD/saidas/mocks/.mpl" TMPDIR="$PWD/saidas/mocks" PYTHONDONTWRITEBYTECODE=1; espera-memoria 1400 && .venv/bin/python scripts/gerar_mocks.py' in /home/pedro/repo/Active/sistematicas-healpix
+codex
+O índice de exposições ficou pronto. Ele contém 5.058.309 associações entre pixels e CCDs, com cobertura em 279.740 pixels. Salvei também os rótulos regionais conferidos em `geometria.npz` para que as dobras e o degrau de calibração usem a mesma fronteira.
+ succeeded in 30647ms:
+        linhas = (len(grupos)+2)//3
+        fig, axes = plt.subplots(linhas, 3, figsize=(11, 2.2*linhas+.7), layout='constrained',
+                                 squeeze=False)
+        titulo = nome.replace('nao_', 'não ')
+        fig.suptitle(f'LRG • bin 1   |   {titulo}   |   densidade relativa',
+                     weight='bold')
+        desvios = []
+        for ax, rotulo, (j, area, ok, x) in zip(axes.flat, d['nomes'], grupos):
+            y = np.bincount(j, rel)[ok]/area[ok]
+10/50 céus processados
+20/50 céus processados
+30/50 céus processados
+40/50 céus processados
+50/50 céus processados
+RMS das diferenças de densidade relativa {'linear': 0.0009336881119479844, 'nao_linear': 0.0009444289689076918, 'nao_local': 0.0009300269207042287, 'degrau': 0.0009128129831905137, 'aditiva': 0.000914417406574146}
+
+exec
+/usr/bin/bash -lc "cat > tests/test_mocks.py <<'PY'
+import unittest
+from unittest.mock import patch
+
+import healpy as hp
+import numpy as np
+
+from src import mocks
+
+
+class Mocks(unittest.TestCase):
+    def test_inversao_lognormal_e_reprodutibilidade(self):
+        alvo = np.r_[0., 0., np.full(46, .0002)]
+        cg, volta = mocks.espectro_gaussiano(alvo)
+        np.testing.assert_allclose(alvo[2:], volta[2:], rtol=.003)
+        h = np.arange(hp.nside2npix(16))
+        fp = np.linspace(.2, 1., len(h))
+        args = (h, fp, 16, 4.3, cg, {'nula': np.ones(len(h))}, 13)
+        a, b = mocks.simular(*args), mocks.simular(*args)
+        self.assertTrue((a['delta'] > -1).all())
+        np.testing.assert_array_equal(a['n_limpo'], a['n_nula'])
+        for k in a:
+            np.testing.assert_array_equal(a[k], b[k])
+
+    def test_normalizacao_e_regressao(self):
+        x = np.linspace(-1, 1, 300)
+        f = .7 + .2*x
+        n = 10*f*(1+.1*x)
+        fatores, _ = mocks.contaminacoes(n, f, x[:, None], x, x, x, 2+x, x, x>0)
+        self.assertEqual(len(fatores), 5)
+        for a in fatores.values():
+            self.assertTrue((a > 0).all())
+            self.assertAlmostEqual(np.average(a, weights=f), 1.)
+        np.testing.assert_allclose(fatores['linear'], n/f/(n.sum()/f.sum()))
+
+    def test_estrelas_independentes_do_campo(self):
+        h = np.arange(10000)
+        f = np.ones(len(h))
+        with patch.object(mocks, 'campo_lognormal', return_value=f*-.99):
+            m = mocks.simular(h, f, 32, 100., None, {'aditiva': f}, 9)
+        # Com apenas 1% da população local, as estrelas ainda somam 3 por pixel.
+        self.assertAlmostEqual(m['n_limpo'].mean(), 1., delta=.05)
+        self.assertAlmostEqual(m['n_aditiva'].mean(), 3.97, delta=.1)
+PY
+cat > tests/test_exposicoes.py <<'PY'
+import unittest
+
+import healpy as hp
+import numpy as np
+from scipy.spatial import cKDTree
+
+from src.exposicoes import TIPOS, coberturas, resumir
+
+
+class Exposicoes(unittest.TestCase):
+    def test_meridiano_e_orientacao(self):
+        cantos = hp.ang2vec([359.8, 359.8, .2, .2], [-.1, .1, .1, -.1], lonlat=True)
+        arvore = cKDTree(hp.ang2vec([0., 359.9, .21, 0.], [0., .05, 0., .11], lonlat=True))
+        px, ccd = coberturas(arvore, np.stack([cantos, cantos[::-1]]))
+        self.assertEqual(set(zip(px, ccd)), {(0, 0), (0, 1), (1, 0), (1, 1)})
+
+    def test_visita_unica_rejeicao_e_ausencia(self):
+        t = np.zeros(4, dtype=TIPOS)
+        t['expnum'] = [1, 1, 2, 3]
+        t['banda'] = b'g'
+        t['ccd_cuts'] = [0, 1, 0, 1]
+        t['seeing'] = [1., 10., 2., 10.]
+        t['mjd_obs'] = [51000., 51000., 51004., 51006.]
+        r = resumir(np.array([0, 4, 4]), np.arange(4), t)
+        np.testing.assert_array_equal(r['n_exp_g'], [3, 0])
+        np.testing.assert_array_equal(r['n_aceitas_g'], [2, 0])
+        np.testing.assert_allclose(r['frac_ruins_g'], [1/3, np.nan])
+        np.testing.assert_allclose(r['sigma_mjd_g'], [2., np.nan])
+        np.testing.assert_allclose(r['seeing_q50_g'], [1.5, np.nan])
+        self.assertTrue(np.isnan(r['galdepth_q90_z']).all())
+PY
+export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLBACKEND=Agg MPLCONFIGDIR=\""'$PWD/saidas/mocks/.mpl" TMPDIR="$PWD/saidas/mocks" PYTHONDONTWRITEBYTECODE=1; .venv/bin/python -m unittest discover -s tests -v; ls -lh saidas/mocks/bin1/geometria.npz; tail -10 saidas/mocks/bin1/meta.json' in /home/pedro/repo/Active/sistematicas-healpix
+ succeeded in 1790ms:
+test_aleatorias (test_dobras.Dobras.test_aleatorias) ... ok
+test_dois_aneis_com_buraco (test_dobras.Dobras.test_dois_aneis_com_buraco) ... ok
+test_invalidos (test_dobras.Dobras.test_invalidos) ... ok
+test_pai_indivisivel_e_faixa (test_dobras.Dobras.test_pai_indivisivel_e_faixa) ... ok
+test_regioes (test_dobras.Dobras.test_regioes) ... ok
+test_meridiano_e_orientacao (test_exposicoes.Exposicoes.test_meridiano_e_orientacao) ... ok
+test_visita_unica_rejeicao_e_ausencia (test_exposicoes.Exposicoes.test_visita_unica_rejeicao_e_ausencia) ... ok
+test_estrelas_independentes_do_campo (test_mocks.Mocks.test_estrelas_independentes_do_campo) ... ok
+test_inversao_lognormal_e_reprodutibilidade (test_mocks.Mocks.test_inversao_lognormal_e_reprodutibilidade) ... ok
+test_normalizacao_e_regressao (test_mocks.Mocks.test_normalizacao_e_regressao) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.066s
+
+OK
+-rw-r--r-- 1 pedro pedro 1.6M Dec 17 18:18 saidas/mocks/bin1/geometria.npz
+  "completo": true,
+  "rms_densidade": {
+    "linear": 0.0009336881119479844,
+    "nao_linear": 0.0009444289689076918,
+    "nao_local": 0.0009300269207042287,
+    "degrau": 0.0009128129831905137,
+    "aditiva": 0.000914417406574146
+  },
+  "nbar_limpo": 4.309749809365937
+}
+exec
+/usr/bin/bash -lc "date; ls -lh saidas/mocks/entrada/{redshift_dist,misc}; ls -lh src; ls -lh scripts; git status --short; du -sh saidas/{mocks/bin1,exposicoes,figuras/mocks}; cat src/dados.py | grep -A10 'def regioes'; export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLBACKEND=Agg MPLCONFIGDIR=\""'$PWD/saidas/mocks/.mpl" TMPDIR="$PWD/saidas/mocks" PYTHONDONTWRITEBYTECODE=1; espera-memoria 1300 && .venv/bin/python - <<'"'PY'
+import numpy as np
+from src.dados import carregar_tabela
+from src.dobras import regioes
+p='saidas/exposicoes/'
+with np.load(p+'csr.npz') as a, np.load(p+'resumos.npz') as z, np.load('saidas/mocks/bin1/geometria.npz') as g:
+ h=g['hpix'];r=g['regiao']
+ print(np.unique(r,return_counts=True),np.bincount(regioes(h,r)))
+ d=carregar_tabela()
+ print('Divergencias',np.sum(r"'!=d['"'regiao']))
+ ok=np.diff(a['ptr'])>0
+ for reg in np.unique(r): print(reg,ok[r==reg].sum(),ok[r==reg].mean())
+ print(\"tres bandas\",np.logical_and.reduce([z['n_aceitas_'+b]>0 for b in 'grz']).sum())
+PY" in /home/pedro/repo/Active/sistematicas-healpix
+ succeeded in 1688ms:
+Thu Dec 17 18:19:31 -03 2026
+saidas/mocks/entrada/misc:
+total 150M
+-rw-r--r-- 1 pedro pedro 2.3K Dec 17 18:08 hp_in_des_256_ring.fits.gz
+-rw-r--r-- 1 pedro pedro 149M Dec 17 18:10 imaging_systematics_maps_and_weights_256.fits
+-rw-r--r-- 1 pedro pedro 583K Dec 17 18:08 pixweight-dr7.1-0.22.0_stardens_64_ring.fits
+
+saidas/mocks/entrada/redshift_dist:
+total 16K
+-rw-r--r-- 1 pedro pedro 15K Dec 17 18:08 main_lrg_pz_dndz_iron_v0.4_dz_0.01.txt
+total 48K
+drwxr-xr-x 1 pedro pedro  136 Dec 17 18:14 __pycache__
+-rw-r--r-- 1 pedro pedro 4.2K Dec 17 18:13 dados.py
+-rw-r--r-- 1 pedro pedro 4.7K Dec 17 18:14 dobras.py
+-rw-r--r-- 1 pedro pedro 4.5K Dec 17 18:11 espectro.py
+-rw-r--r-- 1 pedro pedro 7.3K Dec 17 18:16 exposicoes.py
+-rw-r--r-- 1 pedro pedro 5.4K Dec 17 18:14 metodos.py
+-rw-r--r-- 1 pedro pedro 6.9K Dec 17 18:11 mocks.py
+total 20K
+drwxr-xr-x 1 pedro pedro   66 Dec 17 18:16 __pycache__
+-rw-r--r-- 1 pedro pedro 8.7K Dec 17 18:18 gerar_mocks.py
+-rw-r--r-- 1 pedro pedro 2.5K Dec 17 18:16 montar_exposicoes.py
+-rw-r--r-- 1 pedro pedro 2.8K Dec 17 18:16 rodar_referencias.py
+ M codex/codex-rodada1.log
+ M scripts/gerar_mocks.py
+?? notas/ENVIO-CHATGPT-COMPLETO.md
+?? notas/PROMPT-CHATGPT.txt
+?? scripts/montar_exposicoes.py
+?? src/dobras.py
+?? src/exposicoes.py
+?? tests/
+321M	saidas/mocks/bin1
+317M	saidas/exposicoes
+1.9M	saidas/figuras/mocks
+def regioes(ra, dec, hpix):
+    """norte = BASS/MzLS (DEC > 32.375 no hemisfério galáctico norte); DES pelo mapa público."""
+    des = hp.read_map(DES, verbose=False) if "verbose" in hp.read_map.__code__.co_varnames else hp.read_map(DES)
+    em_des = des[hpix] > 0
+    l, b = hp.Rotator(coord=["C", "G"])(np.radians(90 - dec), np.radians(ra))
+    ngc = b > 0     # colatitude galáctica < 90° ⇒ hemisfério norte
+    norte = (dec > 32.375) & ngc
+    r = np.full(len(hpix), "decals", dtype=object)
+    r[norte] = "norte"
+    r[em_des & ~norte] = "des"
+    return r
+(array(['decals', 'des', 'norte'], dtype='<U6'), array([178508,  96259,  96570])) [178508  96259  96570]
+Divergencias 9357
+decals 178455 0.9997030945391803
+des 96257 0.9999792227220312
+norte 5028 0.052065858962410685
+tres bandas 279010
+
+exec
+/usr/bin/bash -lc 'echo "$OMP_NUM_THREADS" "$OPENBLAS_NUM_THREADS"; cat scripts/gerar_mocks.py; ls -la saidas/mocks/bin1 | tail -4' in /home/pedro/repo/Active/sistematicas-healpix
+ succeeded in 0ms:
+ 
+"""Gera e valida o lote. Na raiz, python scripts/gerar_mocks.py --quantidade 50."""
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import sys
+
+RAIZ = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RAIZ))
+os.environ.setdefault('OMP_NUM_THREADS', '3')
+os.environ.setdefault('MPLBACKEND', 'Agg')
+
+import camb
+import healpy as hp
+import matplotlib.pyplot as plt
+import numpy as np
+from astropy.io import fits
+
+from src import espectro, mocks
+from src.dados import carregar_tabela
+
+BASE = RAIZ / 'dados/lrg_xcorr'
+NZ = BASE / 'redshift_dist/main_lrg_pz_dndz_iron_v0.4_dz_0.02.txt'
+GAIA = BASE / 'misc/pixweight-dr7.1-0.22.0_stardens_64_ring.fits'
+DES = BASE / 'misc/hp_in_des_256_ring.fits.gz'
+
+
+def atributos(d):
+    return (d['s'][:, d['nomes'].index(k)] for k in ('GALDEPTH_Z', 'PSFSIZE_Z', 'EBV'))
+
+
+def preparar(d, b, fnl):
+    nz = np.genfromtxt(NZ, names=True)
+    z = .5 * (nz['zmin'] + nz['zmax'])
+    teo = mocks.teoria(z, nz['bin_1_combined'], d['nside'], b, fnl)
+    cg, rec = mocks.espectro_gaussiano(teo['cl_pix'])
+    teo.update(cl_gauss=cg, cl_recuperado=rec)
+    gaia = fits.getdata(GAIA)
+    estrelas = np.empty(hp.nside2npix(64))
+    estrelas[gaia['HPXPIXEL']] = gaia['STARDENS']
+    h = d['hpix']
+    local, halo = mocks.mapas_estelares(h, d['nside'], estrelas)
+    norte = mocks.norte_dr9(h, d['nside'])
+    f, beta = mocks.contaminacoes(d['n'], d['fpix'], d['s'], *atributos(d), local, halo, norte)
+    return teo, f, beta
+
+
+def figura_cl(pasta, cls, teoria):
+    """Compara médias por banda. Barras = erro padrão entre céus independentes."""
+    bordas = np.array([2, 5, 10, 16, 25, 40, 65, 100, 150, 210, 280, 360, 440, 501])
+    l, alvo = espectro.binar(teoria, bordas)
+    medidas = np.array([espectro.binar(c, bordas)[1] for c in cls])
+    media = medidas.mean(axis=0)
+    erro = medidas.std(axis=0, ddof=1)/np.sqrt(len(cls)) if len(cls)>1 else np.zeros_like(media)
+    np.savetxt(pasta/'bandas.csv', np.c_[bordas[:-1], bordas[1:]-1, alvo, media, erro, media/alvo],
+               delimiter=',', header='lmin,lmax,teoria,media,erro_media,razao', comments='')
+    fig, (ax, res) = plt.subplots(2, 1, figsize=(8, 6), sharex=True, height_ratios=[2, 1],
+                                  layout='constrained')
+    ax.set_title(f'LRG • bin 1   |   {len(cls)} céus limpos', loc='left', weight='bold')
+    ax.plot(l, alvo, color='#bf542c', label='CAMB com janela de pixel')
+    ax.errorbar(l, media, yerr=erro, fmt='o', ms=4, color='#175277',
+                label='Pseudoespectro após subtração do ruído')
+    ax.set(yscale='log', ylabel=r'$C_\ell$')
+    ax.legend(frameon=False)
+    res.axhline(1, color='#bf542c')
+    res.errorbar(l, media/alvo, yerr=erro/alvo, fmt='o', ms=4, color='#175277')
+    res.set(xscale='log', ylabel='Média / teoria', xlabel=r'Multipolo $\ell$')
+    for a in (ax, res):
+        a.grid(alpha=.18)
+    fig.savefig(pasta/'cl_limpo.png', dpi=165)
+    plt.close(fig)
+
+
+def figuras_densidade(pasta, d, acumulado, fatores):
+    """Usa os mesmos intervalos de cada mapa para dados simulados e verdade."""
+    fpix = d['fpix']
+    grupos = []
+    for x in d['s'].T:
+        q = np.unique(np.quantile(x, np.linspace(0., 1., 11)))
+        j = np.searchsorted(q[1:-1], x, side='right')
+        area = np.bincount(j, fpix)
+        ok = area > 0
+        grupos.append((j, area, ok, np.bincount(j, x*fpix)[ok]/area[ok]))
+    rms = {}
+    for nome, f in fatores.items():
+        cont = acumulado[nome]
+        rel = cont / (cont.sum()/fpix.sum())
+        linhas = (len(grupos)+2)//3
+        fig, axes = plt.subplots(linhas, 3, figsize=(11, 2.2*linhas+.7), layout='constrained',
+                                 squeeze=False)
+        titulo = nome.replace('nao_', 'não ')
+        fig.suptitle(f'LRG • bin 1   |   {titulo}   |   densidade relativa',
+                     weight='bold')
+        desvios = []
+        for ax, rotulo, (j, area, ok, x) in zip(axes.flat, d['nomes'], grupos):
+            y = np.bincount(j, rel)[ok]/area[ok]
+            alvo = np.bincount(j, f*fpix)[ok]/area[ok]
+            desvios.extend(y-alvo)
+            ax.axhline(1, color='0.75', ls='--')
+            ax.plot(x, alvo, color='#bf542c', label='Injeção')
+            ax.plot(x, y, 'o', ms=4, color='#175277', label='Média simulada')
+            ax.set_title(rotulo, fontsize=10, loc='left')
+            ax.grid(alpha=.16)
+            ax.tick_params(labelsize=8)
+        axes.flat[0].legend(fontsize=8, frameon=False)
+        for ax in list(axes.flat)[len(grupos):]:
+            ax.remove()
+        fig.savefig(pasta/f'densidade_{nome}.png', dpi=140)
+        plt.close(fig)
+        rms[nome] = float(np.sqrt(np.mean(np.square(desvios))))
+    return rms
+
+
+def hash_arrays(*vetores):
+    h = hashlib.sha256()
+    for v in vetores:
+        h.update(np.ascontiguousarray(v))
+    return h.hexdigest()
+
+
+def executar(args):
+    pasta, figs = args.saida, args.figuras
+    pasta.mkdir(parents=True, exist_ok=True)
+    figs.mkdir(parents=True, exist_ok=True)
+    d = carregar_tabela(bin=1)
+    h, fp, nside = d['hpix'], np.asarray(d['fpix'], float), d['nside']
+    nbar = d['n'].sum()/fp.sum()
+    teo, fatores, beta = preparar(d, args.b, args.fnl)
+    sementes = range(args.inicio, args.inicio+args.quantidade)
+    config = dict(bin=1, nside=nside, ordem='RING', npix=len(h), nbar_por_pixel=nbar,
+                  area_deg2=fp.sum()*d['area_pix_deg2'], fsky2=fp@fp/hp.nside2npix(nside),
+                  b=args.b, fnl=args.fnl, planck18=mocks.PLANCK18, nz=NZ.name,
+                  coluna='bin_1_combined', z_medio=teo['z_medio'], sigma_z=.02,
+                  mapas=list(d['nomes']), beta_padronizado=beta.tolist(),
+                  familias=list(fatores), fracao_espuria=mocks.FRACAO_ESPURIA,
+                  sha256_hpix_fpix=hash_arrays(h, fp),
+                  sha256_modelo=hash_arrays(teo['cl_gauss'], *fatores.values()),
+                  versoes=dict(numpy=np.__version__, camb=camb.__version__, healpy=hp.__version__))
+    meta = pasta/'meta.json'
+    nomes = {f'mock_{i:04d}.npz' for i in sementes}
+    if any(p.name not in nomes for p in pasta.glob('mock_*.npz')):
+        raise ValueError("O lote existente contém outras sementes. Escolha outra --saida")
+    if meta.exists():
+        anterior = json.loads(meta.read_text())
+        if anterior['config'] != config:
+            raise ValueError("Configuração diferente. Escolha outra --saida")
+    elif any(pasta.glob('mock_*.npz')):
+        raise ValueError("Mocks sem metadados. Escolha outra --saida")
+    dados_meta = dict(config=config, sementes=list(sementes), completo=False)
+    meta.write_text(json.dumps(dados_meta, indent=2))
+    # Mesma fronteira usada no degrau e os rótulos públicos de DES.
+    des = fits.getdata(DES)['in_des'][h]
+    regiao = np.where(mocks.norte_dr9(h, nside), 'norte', np.where(des, 'des', 'decals'))
+    np.savez_compressed(pasta/'geometria.npz', hpix=h, fpix=fp, regiao=regiao, **teo)
+    cls = []
+    somas = {k: np.zeros(len(h)) for k in fatores}
+    totais = []
+    for i in sementes:
+        arq = pasta/f'mock_{i:04d}.npz'
+        if arq.exists():
+            with np.load(arq) as z:
+                m = {k: z[k] for k in z.files if k.startswith('n_')}
+        else:
+            m = mocks.simular(h, fp, nside, nbar, teo['cl_gauss'], fatores, i)
+            parcial = arq.with_suffix('.parcial.npz')
+            np.savez_compressed(parcial, **m)
+            parcial.replace(arq)
+        n = m['n_limpo']
+        totais.append(n.sum())
+        cl = espectro.pseudo_cl(nside, h, espectro.sobredensidade(n, fp), fp, lmax=500)
+        cls.append(cl - espectro.ruido_poisson(n, fp, nside))
+        for k in fatores:
+            somas[k] += m['n_'+k]
+        if len(cls) % 10 == 0 or len(cls) == len(sementes):
+            print(f'{len(cls)}/{len(sementes)} céus processados', flush=True)
+    figura_cl(figs, cls, teo['cl_pix'])
+    rms = figuras_densidade(figs, d, somas, fatores)
+    dados_meta.update(completo=True, rms_densidade=rms, nbar_limpo=np.mean(totais)/fp.sum())
+    meta.write_text(json.dumps(dados_meta, indent=2))
+    print('RMS das diferenças de densidade relativa', rms)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--quantidade', type=int, default=50)
+    parser.add_argument('--inicio', type=int, default=0)
+    parser.add_argument('--b', type=float, default=2.)
+    parser.add_argument('--fnl', type=float, default=0.)
+    parser.add_argument('--saida', type=Path, default=RAIZ/'saidas/mocks/bin1')
+    parser.add_argument('--figuras', type=Path, default=RAIZ/'saidas/figuras/mocks')
+    args = parser.parse_args()
+    if args.quantidade < 1 or args.inicio < 0:
+        parser.error("Use quantidade positiva e início não negativo")
+    executar(args)
+-rw-r--r-- 1 pedro pedro 6696893 Dec 17 18:14 mock_0046.npz
+-rw-r--r-- 1 pedro pedro 6697909 Dec 17 18:14 mock_0047.npz
+-rw-r--r-- 1 pedro pedro 6698355 Dec 17 18:14 mock_0048.npz
+-rw-r--r-- 1 pedro pedro 6695832 Dec 17 18:14 mock_0049.npz
+
+apply patch
+patch: completed
+/home/pedro/repo/Active/sistematicas-healpix/scripts/gerar_mocks.py
+diff --git a/scripts/gerar_mocks.py b/scripts/gerar_mocks.py
+index 8549c4b0c70aec6d0e8bc1bb4cb9330eb1ddcf8e..d46a5eacbb90483e26c0b4e5826de3de2b7e87dd
+--- a/scripts/gerar_mocks.py
++++ b/scripts/gerar_mocks.py
+@@ -10,6 +10,8 @@
+ RAIZ = Path(__file__).resolve().parents[1]
+ sys.path.insert(0, str(RAIZ))
+ os.environ.setdefault('OMP_NUM_THREADS', '3')
++os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
++os.environ.setdefault('MKL_NUM_THREADS', '1')
+ os.environ.setdefault('MPLBACKEND', 'Agg')
+ 
+ import camb
+@@ -24,8 +26,13 @@
+ BASE = RAIZ / 'dados/lrg_xcorr'
+ NZ = BASE / 'redshift_dist/main_lrg_pz_dndz_iron_v0.4_dz_0.02.txt'
+ GAIA = BASE / 'misc/pixweight-dr7.1-0.22.0_stardens_64_ring.fits'
++DES = BASE / 'misc/hp_in_des_256_ring.fits.gz'
+ 
+ 
++def atributos(d):
++    return (d['s'][:, d['nomes'].index(k)] for k in ('GALDEPTH_Z', 'PSFSIZE_Z', 'EBV'))
++
++
+ def preparar(d, b, fnl):
+     nz = np.genfromtxt(NZ, names=True)
+     z = .5 * (nz['zmin'] + nz['zmax'])
+@@ -85,7 +92,8 @@
+         linhas = (len(grupos)+2)//3
+         fig, axes = plt.subplots(linhas, 3, figsize=(11, 2.2*linhas+.7), layout='constrained',
+                                  squeeze=False)
+-        fig.suptitle(f'LRG • bin 1   |   {nome.replace("_", " ")}   |   densidade relativa',
++        titulo = nome.replace('nao_', 'não ')
++        fig.suptitle(f'LRG • bin 1   |   {titulo}   |   densidade relativa',
+                      weight='bold')
+         desvios = []
+         for ax, rotulo, (j, area, ok, x) in zip(axes.flat, d['nomes'], grupos):
+@@ -118,7 +126,7 @@
+     pasta, figs = args.saida, args.figuras
+     pasta.mkdir(parents=True, exist_ok=True)
+     figs.mkdir(parents=True, exist_ok=True)
+-    d = carregar_tabela(bin=1, nside=256)
++    d = carregar_tabela(bin=1)
+     h, fp, nside = d['hpix'], np.asarray(d['fpix'], float), d['nside']
+     nbar = d['n'].sum()/fp.sum()
+     teo, fatores, beta = preparar(d, args.b, args.fnl)
+@@ -144,7 +152,10 @@
+         raise ValueError("Mocks sem metadados. Escolha outra --saida")
+     dados_meta = dict(config=config, sementes=list(sementes), completo=False)
+     meta.write_text(json.dumps(dados_meta, indent=2))
+-    np.savez(pasta/'geometria.npz', hpix=h, fpix=fp, **teo)
++    # Mesma fronteira usada no degrau e os rótulos públicos de DES.
++    des = fits.getdata(DES)['in_des'][h]
++    regiao = np.where(mocks.norte_dr9(h, nside), 'norte', np.where(des, 'des', 'decals'))
++    np.savez_compressed(pasta/'geometria.npz', hpix=h, fpix=fp, regiao=regiao, **teo)
+     cls = []
+     somas = {k: np.zeros(len(h)) for k in fatores}
+     totais = []
+
+exec
+/usr/bin/bash -lc 'export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLBACKEND=Agg MPLCONFIGDIR="$PWD/saidas/mocks/.mpl" TMPDIR="$PWD/saidas/mocks" PYTHONDONTWRITEBYTECODE=1; espera-memoria 1250 && .venv/bin/python - <<'"'PY'
+from pathlib import Path
+import numpy as np
+import json
+from src.dados import carregar_tabela
+from src.mocks import simular
+from scripts.gerar_mocks import preparar
+p=Path(\"saidas/mocks/bin1\")
+d=carregar_tabela()
+for fnl in [0, -30, 30]:
+ teo,f,beta=preparar(d,2.,fnl)
+ v=simular(d['hpix'],d['fpix'],256,d['n'].sum()/d['fpix'].sum(),teo['cl_gauss'],f,0)
+ if fnl==0:
+  with np.load(p/'mock_0000.npz') as arq:
+   for k in arq.files:np.testing.assert_array_equal(v[k],arq[k])
+ print('fnl',fnl,'contagem',v['n_limpo'].sum(),'min delta',v['delta'].min())
+t=np.load('saidas/exposicoes/ccds.npy',mmap_mode='r')
+for k in ['ccdzpt','ccdskysb','galdepth']:
+ print(k,np.sum(np.isnan(t[k])&(t['ccd_cuts']==0)))
+PY" in /home/pedro/repo/Active/sistematicas-healpix
+ succeeded in 9174ms:
+fnl 0 contagem 1412405 min delta -0.8261887
+fnl -30 contagem 1411810 min delta -0.8267226
+fnl 30 contagem 1412054 min delta -0.82578415
+ccdzpt 0
+ccdskysb 1
+galdepth 1393
+
+exec
+/usr/bin/bash -lc 'date; free -h; ls -l codex; grep "ngc =" src/dados.py' in /home/pedro/repo/Active/sistematicas-healpix
+ succeeded in 0ms:
+Thu Dec 17 18:20:12 -03 2026
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       7.7Gi       858Mi       1.4Gi       9.1Gi       7.6Gi
+Swap:           22Gi       205Mi        22Gi
+total 232
+-rw-r--r-- 1 pedro pedro   6800 Dec 17 18:06 PASSAGEM-CODEX-1.md
+-rw-r--r-- 1 pedro pedro 226487 Dec 17 18:20 codex-rodada1.log
+    ngc = b > 0     # colatitude galáctica < 90° ⇒ hemisfério norte
+
+exec
+/usr/bin/bash -lc 'ls -lh saidas/mocks/entrada/*; sha256sum dados/lrg_xcorr/misc/*fits* saidas/mocks/entrada/misc/*; git diff --check -- scripts/gerar_mocks.py src/mocks.py src/dobras.py src/exposicoes.py tests scripts/montar_exposicoes.py; ls -la tests; cat codex/PASSAGEM-CODEX-1.md | tail -41' in /home/pedro/repo/Active/sistematicas-healpix
+ succeeded in 299ms:
+saidas/mocks/entrada/misc:
+total 150M
+-rw-r--r-- 1 pedro pedro 2.3K Dec 17 18:08 hp_in_des_256_ring.fits.gz
+-rw-r--r-- 1 pedro pedro 149M Dec 17 18:10 imaging_systematics_maps_and_weights_256.fits
+-rw-r--r-- 1 pedro pedro 583K Dec 17 18:08 pixweight-dr7.1-0.22.0_stardens_64_ring.fits
+
+saidas/mocks/entrada/redshift_dist:
+total 16K
+-rw-r--r-- 1 pedro pedro 15K Dec 17 18:08 main_lrg_pz_dndz_iron_v0.4_dz_0.01.txt
+5f36aab473ac610aa6261c78a3fc0db84da995945cf52abcef4eb5935c194b64  dados/lrg_xcorr/misc/hp_in_des_256_ring.fits.gz
+1e9d867df6a47cef835a143810837585a1e7409c1f6f2df6649eb29c83a2146f  dados/lrg_xcorr/misc/imaging_systematics_maps_and_weights_256.fits
+bf62f084f28b1e7e7766799c3ba1f049cee9fae839d9ce4ccb66f0843713b6e4  dados/lrg_xcorr/misc/pixweight-dr7.1-0.22.0_stardens_64_ring.fits
+5f36aab473ac610aa6261c78a3fc0db84da995945cf52abcef4eb5935c194b64  saidas/mocks/entrada/misc/hp_in_des_256_ring.fits.gz
+1e9d867df6a47cef835a143810837585a1e7409c1f6f2df6649eb29c83a2146f  saidas/mocks/entrada/misc/imaging_systematics_maps_and_weights_256.fits
+bf62f084f28b1e7e7766799c3ba1f049cee9fae839d9ce4ccb66f0843713b6e4  saidas/mocks/entrada/misc/pixweight-dr7.1-0.22.0_stardens_64_ring.fits
+total 12
+drwxr-xr-x 1 pedro pedro   90 Dec 17 18:19 .
+drwxr-xr-x 1 pedro pedro  144 Dec 17 18:17 ..
+-rw-r--r-- 1 pedro pedro 2124 Dec 17 18:14 test_dobras.py
+-rw-r--r-- 1 pedro pedro 1287 Dec 17 18:19 test_exposicoes.py
+-rw-r--r-- 1 pedro pedro 1714 Dec 17 18:19 test_mocks.py
+- Dados (link `dados/` → `~/.cache/sistematicas-healpix/dados/`):
+  - `dados/lrg_xcorr/` — pacote público DESI LRG (Zhou et al. 2023). Leia os `README.txt`. O principal é `misc/imaging_systematics_maps_and_weights_256.fits` (nside 256, RING): densidade por bin, `FRACAREA`, `n_randoms`, mapas de imageamento do DR9, pesos lineares. n(z) em `redshift_dist/`. Pode ainda estar baixando quando você começar; espere o arquivo existir.
+  - `dados/zenodo_rezaie2023/` — mapas preditos pela rede (`dnnp_*`) e linear (`linp_*`) de Rezaie et al. 2023, nside 256.
+  - `dados/ccds/ccds-annotated-decam-dr9.fits.gz` — tabela por CCD/exposição do Legacy Survey DR9 (pode ainda estar baixando).
+- **Máquina:** 12 núcleos, 15 GB de RAM, sem GPU. Não use `/tmp` (é RAM): saídas em `saidas/` do projeto ou em `~/.cache/sistematicas-healpix/`. Prefixe processos pesados com `espera-memoria` se existir no PATH. Nada pesado demais: o que exigir horas de CPU ou GPU fica preparado como script para rodar no Colab (o Claude dispara via `colab` CLI); deixe claro no relatório o que ficou para o Colab.
+
+## Contrato de dados com o Claude
+
+O Claude escreve `src/dados.py` com `carregar_tabela(bin=1, nside=256)`, que devolve um dicionário com: `hpix` (índices RING dos pixels válidos), `n` (contagens inteiras estimadas), `fpix` (FRACAREA), `s` (matriz N×K dos mapas), `nomes` (K nomes), `nside`, `area_pix_deg2`. Até ele existir, leia o FITS direto, mas **mantenha esse formato** nas suas funções (recebam `hpix`, `fpix`, `s` etc. como arrays).
+
+## As suas tarefas, em ordem
+
+### 1. Mocks pareados — `src/mocks.py` + `scripts/gerar_mocks.py`
+- C_ℓ teórico com CAMB (cosmologia Planck 2018) para o bin 1 de LRG, usando a n(z) de `redshift_dist/` e um viés linear constante ajustável (comece com b ≈ 2; deixe parâmetro).
+- Campo lognormal em nside 256 (GLASS ou implementação própria lognormal no harmônico, documente a escolha), com opção de $f_{\rm NL}$ local via viés dependente de escala $\Delta b(\ell)$ (pode ser aproximado; documente).
+- Amostragem de Poisson com $\bar n f_{\rm pix}$ na **mesma máscara** dos dados.
+- Para cada semente, gerar a versão **limpa** e versões **contaminadas** compartilhando a mesma δ (mocks pareados, como você propôs). Famílias de contaminação $F_{\rm verd}(s)$:
+  1. linear ajustada aos dados (regressão de $t_i$ nos mapas);
+  2. não linear: limiar suave em profundidade, exponencial em E(B−V), interação seeing × profundidade;
+  3. não local: halo em torno de estrelas (use o mapa de densidade estelar do pacote, suavizado com um kernel de ~1°);
+  4. degrau de calibração entre as regiões norte/sul do DR9;
+  5. aditiva: estrelas espúrias proporcionais à densidade estelar.
+- Normalizar cada F para média 1 ponderada por $f_{\rm pix}$.
+- Formato de saída: um `.npz` por semente em `saidas/mocks/bin1/` com `n_limpo`, `n_<familia>` (int32, só pixels válidos), `delta`, `F_<familia>`; e um `meta.json`. Comece com **50 sementes** localmente para validar; deixe o script pronto para gerar 1.500 no Colab.
+- Validação mínima: C_ℓ médio dos mocks limpos contra o teórico (com o efeito da máscara aproximado por $f_{\rm sky}$), e densidade média contra cada mapa nos contaminados. Figuras em `saidas/figuras/mocks/`.
+
+### 2. Dobras — `src/dobras.py`
+Funções que devolvem, para os pixels válidos, um vetor de dobra (0..k−1) e, opcionalmente, uma máscara de exclusão:
+- `aleatorias(hpix, k, semente)`;
+- `blocos(hpix, nside_pai, k, semente, faixa=0)`: pixels agrupados pelo pai de nside baixo (4, 8, 16), blocos sorteados em k dobras equilibrando a distribuição de profundidade e E(B−V); `faixa` = número de anéis de pixels-pai vizinhos excluídos do treino em volta do teste;
+- `regioes(hpix, rotulo_regiao)`: uma região inteira retida por dobra (norte, sul-DECaLS, DES).
+Teste unitário simples em `tests/test_dobras.py`.
+
+### 3. Exposições — `src/exposicoes.py` + `scripts/montar_exposicoes.py`
+A partir de `ccds-annotated-decam-dr9.fits.gz`: para cada pixel de nside 256 do footprint, a lista das exposições/CCDs que o cobrem (use o retângulo/centro do CCD; aproximação documentada), com banda, seeing (fwhm), céu, ponto zero, tempo de exposição, airmass, MJD e profundidade. Saída compacta (CSR: `ptr`, `idx` e tabela de exposições) em `saidas/exposicoes/`. Também resumos por pixel que o Claude pode usar como mapas novos: quantis de seeing e profundidade por banda, número de exposições, fração de exposições ruins, dispersão do MJD. Se for pesado demais para 15 GB, processe por faixas de declinação.
+
+## Entrega
+
+- Relatório curto em `codex/RELATORIO-CODEX-1.md`: o que fez, decisões, o que validou (com números), o que ficou para o Colab, dúvidas.
+- **As suas pastas:** `src/mocks.py`, `src/dobras.py`, `src/exposicoes.py`, `scripts/gerar_mocks.py`, `scripts/montar_exposicoes.py`, `tests/`, `saidas/mocks/`, `saidas/exposicoes/`, `saidas/figuras/mocks/`, `codex/`. Não mexa em `src/dados.py`, `src/espectro.py`, `src/metodos/`, `notas/`.
+- Se discordar de algo neste pedido, diga no relatório com argumentos e siga a sua melhor alternativa.
+
+exec
+/usr/bin/bash -lc 'export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLBACKEND=Agg MPLCONFIGDIR="$PWD/saidas/mocks/.mpl" TMPDIR="$PWD/saidas/mocks" PYTHONDONTWRITEBYTECODE=1; espera-memoria 1200 && .venv/bin/python - <<'"'PY'
+from pathlib import Path
+from src.exposicoes import *
+p=Path('saidas/exposicoes')
+a=np.load(p/'csr.npz')
+t=np.load(p/'ccds.npy',mmap_mode='r')
+ptr,idx,h=a['ptr'],a['idx'],a['hpix']
+mask=np.zeros(hp.nside2npix(256),bool);mask[h]=True
+ordem=np.argsort(idx,kind='stable')
+pp=np.r_[0,np.cumsum(np.bincount(idx))]
+pixels=np.repeat(h,np.diff(ptr))[ordem]
+linhas=t['linha_fits'].astype(np.int64)
+rng=np.random.default_rng(109)
+tot=pares=0
+for offset, lote in ler_lotes(next(Path('dados/ccds').glob('*.gz'))):
+ ii=np.union1d(rng.choice(len(lote),100,replace=False),np.flatnonzero(lote['annotated']"'!=ord('"'T')))
+ cantos=_cantos(lote[ii]) if False else None
+ from src.exposicoes import _cantos
+ cantos=_cantos(lote[ii])
+ for j,i,v in zip(ii,np.searchsorted(linhas,offset+ii),cantos):
+  px=hp.query_polygon(256,v,inclusive=False)
+  px=px[mask[px]]
+  obs=pixels[pp[i]:pp[i+1]] if i<len(t) and linhas[i]==offset+j else np.array([],dtype='i8')
+  np.testing.assert_array_equal(np.sort(obs),np.sort(px))
+  tot+=1; pares+=len(px)
+print('Consulta com todos os CCDs sem anotação',tot,pares)
+PY" in /home/pedro/repo/Active/sistematicas-healpix
+exec
+/usr/bin/bash -lc ".venv/bin/python - <<'PY'
+from pathlib import Path
+from filecmp import cmp
+p=Path('saidas/mocks/entrada/misc')
+for nome in ('imaging_systematics_maps_and_weights_256.fits','hp_in_des_256_ring.fits.gz','pixweight-dr7.1-0.22.0_stardens_64_ring.fits'):
+ copia=p/nome
+ if cmp(copia,Path('dados/lrg_xcorr/misc')/nome,shallow=False):
+  copia.unlink()
+for d in (p,Path('saidas/mocks/piloto'),Path('saidas/figuras/mocks/piloto')):
+ if not any(d.iterdir()):
+  d.rmdir()
+PY
+date; ls -lh src; git status --short" in /home/pedro/repo/Active/sistematicas-healpix
+ succeeded in 195ms:
+Thu Dec 17 18:20:44 -03 2026
+total 48K
+drwxr-xr-x 1 pedro pedro  136 Dec 17 18:14 __pycache__
+-rw-r--r-- 1 pedro pedro 4.2K Dec 17 18:13 dados.py
+-rw-r--r-- 1 pedro pedro 4.7K Dec 17 18:14 dobras.py
+-rw-r--r-- 1 pedro pedro 4.5K Dec 17 18:11 espectro.py
+-rw-r--r-- 1 pedro pedro 7.3K Dec 17 18:16 exposicoes.py
+-rw-r--r-- 1 pedro pedro 5.4K Dec 17 18:14 metodos.py
+-rw-r--r-- 1 pedro pedro 6.9K Dec 17 18:11 mocks.py
+ M codex/codex-rodada1.log
+ M scripts/gerar_mocks.py
+?? notas/ENVIO-CHATGPT-COMPLETO.md
+?? notas/PROMPT-CHATGPT.txt
+?? scripts/montar_exposicoes.py
+?? src/dobras.py
+?? src/exposicoes.py
+?? tests/
+
+codex
+Os dez testes passaram, e a semente 0 reproduziu todos os arrays do arquivo salvo. Também conferi os resumos em 1.500 combinações de pixel e banda. A cobertura DECam alcança quase todo o Sul e apenas 5,2% do Norte, uma limitação importante para o uso desses mapas.
+ succeeded in 22380ms:
+Consulta com todos os CCDs sem anotação 12264 9710
+
+exec
+/usr/bin/bash -lc "cat > codex/RELATORIO-CODEX-1.md <<'MD'
+# Rodada 1 — simulações, dobras e exposições
+
+Concluí a etapa local com **50 céus pareados**, três geometrias de validação e o índice DECam completo. Os 10 testes passaram com "'`.venv/bin/python -m unittest discover -s tests -v`. Os produtos estão em `saidas/`, fora do Git.
+
+## Atenção à divisão Norte/Sul
+
+Encontrei **9.357 rótulos divergentes** em `src/dados.py` durante a rodada. Na chamada em radianos, o segundo retorno de `hp.Rotator` é longitude. Para obter a latitude, use `_, lat = hp.Rotator(coord=['"'C','G'])(ra, dec, lonlat=True)"'` com entradas em graus. A [fronteira DR9](https://www.legacysurvey.org/dr9/description/) usa declinação > 32,375° e latitude galáctica positiva. O Astropy confirmou todos os pixels. Mantive o leitor compartilhado intacto.
+
+Use `regioes(g['"'hpix'], g['regiao'])"'` com `g = np.load('"'saidas/mocks/bin1/geometria.npz')"'`. Esses rótulos seguem o degrau simulado e o mapa DES público. São 178.508 pixels DECaLS, 96.259 DES e 96.570 Norte, nessa ordem de dobra.
+
+## Mocks do bin 1 Main LRG
+
+- `src/mocks.py` e `scripts/gerar_mocks.py` produziram `saidas/mocks/bin1/mock_0000.npz` até `mock_0049.npz`, `meta.json` e `geometria.npz`. Conferi os 12 arrays de cada arquivo e reproduzi exatamente a semente 0. Mesmos 371.337 pixels RING de `carregar_tabela(bin=1)`, NSIDE 256 e 17.215,48 deg² efetivos.
+- CAMB linear, apenas densidade, [Planck 2018](https://arxiv.org/abs/1807.06209), b = 2 e [n(z) combinada](https://data.desi.lbl.gov/public/papers/c3/lrg_xcorr_2023/v1/redshift_dist/) com z médio 0,470. Suavizei o histograma com σ = 0,02 para estabilizar a spline. A projeção de Limber de P(k,z) diferiu até 1,1% nos nove multipolos testados entre 50 e 767.
+- Implementei a inversão de ξ gaussiana = log(1 + ξ alvo) por quadratura de Legendre para controlar o espectro após a exponenciação. Janela aproximada por disco de mesma área, ℓ máximo 767. Erro máximo de reconstrução teórica de 0,253% para ℓ ≥ 2. O lote usa fNL = 0. Testei também ±30 na semente 0. A opção usa Δb proporcional a fNL(b−1)/(k²TD) com k = (ℓ+½)/χ no z médio. Serve para testar resposta, sem simular o bispectro primordial.
+- Cada família compartilha δ e parte do ruído por desbaste e superposição de Poisson. Ajustei a linear nos 16 mapas com peso de área. As demais amplitudes são sintéticas. Usei profundidade e seeing em z com poeira, halo Gaia com σ = 1°, degrau de 6% e substituição de 3% das galáxias em média por estrelas espúrias. Na aditiva, a intensidade dividida por n̄ f_pix é 0,97(1+δ) + 0,03 S/⟨S⟩. **F_aditiva vale para δ = 0** e seu inverso não recupera o contraste original.
+
+### Validação
+
+A média limpa foi 4,30975 objetos por pixel cheio para alvo 4,30951. O maior erro de normalização de F em área foi 3,9 × 10⁻¹⁰. Nos decis dos 16 mapas, o desvio quadrático médio em raiz entre densidade relativa e injeção variou de 0,00091 a 0,00095 entre famílias.
+
+No [pseudoespectro limpo](../saidas/figuras/mocks/cl_limpo.png), subtraí o ruído e usei Σ f_pix²/N_céu = 0,37447. A razão média/teoria por banda ficou entre 0,988 e 1,020 para ℓ de 65 a 500. Em ℓ de 2 a 4 chegou a 1,094 e de 5 a 9 caiu a 0,930. A aproximação por área deixa acoplamento de modos. Evite inferir fNL dessas bandas sem tratar a janela. [Tabela por banda](../saidas/figuras/mocks/bandas.csv) e cinco painéis de densidade em `saidas/figuras/mocks/`.
+
+## Dobras
+
+`src/dobras.py` oferece `aleatorias`, `blocos` e `regioes`. Os blocos equilibram tamanho e histogramas de GALDEPTH_Z e E(B−V). Testei pais 4, 8 e 16. Com pai 8, k = 5 e semente 42, as dobras tiveram 74.134 a 74.402 pixels. Com `faixa=1`, use `d, ex = blocos(hpix, 8, 5, 42, faixa=1)` e treino `(d != j) & ~ex[j]`. Sobram apenas 35.229 a 49.901 pixels por treino. Compare com treinos de tamanho igualado.
+
+## Exposições
+
+`scripts/montar_exposicoes.py` e `src/exposicoes.py` leram 6.388.340 CCDs em lotes de 65.536. O centro HEALPix deve cair no quadrilátero esférico do CCD. Usei WCS linear nos 2.467 sem cantos. A aproximação ignora máscaras internas e cobertura parcial. O teste com `healpy.query_polygon` coincidiu nos 12.264 CCDs conferidos, incluindo todos os sem anotação. Recalculei ainda 500 resumos por banda.
+
+- Em `saidas/exposicoes/`, `csr.npz` indexa `ccds.npy` por `idx[ptr[i]:ptr[i+1]]` na ordem de `hpix`. São 5.058.309 associações, 4.914.345 CCDs e 99.771 exposições distintas. Unidades em `meta.json`.
+- `resumos.npz` contém contagens totais e aceitas, fração rejeitada, quantis 10/50/90 de seeing e profundidade e desvio padrão do MJD por banda. Rejeição significa [ccd_cuts diferente de zero](https://www.legacysurvey.org/dr9/bitmasks/#ccd-cuts), inclusive corte de profundidade. Quantis e dispersões usam visitas aceitas. Medidas ausentes ficam NaN.
+- Há cobertura em 274.712 de 274.767 pixels do Sul e 5.028 de 96.570 do Norte. Recomendo testar esses atributos primeiro no Sul. Ali, a correlação de Spearman entre visitas aceitas e NOBS foi 0,904 em g, 0,897 em r e 0,905 em z.
+
+## Colab
+
+Ficou para o Colab apenas o lote de 1.500 sementes. Reserve cerca de 10 GB para a saída. Na raiz com o mesmo pacote LRG, o comando abaixo usa sementes novas, separadas das 50 de desenvolvimento. Repetir o comando retoma arquivos completos com a mesma configuração.
+
+```bash
+python scripts/gerar_mocks.py --inicio 50 --quantidade 1500 --b 2 --fnl 0 '"\\
+  --saida saidas/mocks/bin1_colab --figuras saidas/figuras/mocks/colab
+"'```
+
+A decisão em aberto é a faixa de ℓ para a análise cosmológica após validar a janela.
+MD
+wc -w codex/RELATORIO-CODEX-1.md; tail -10 codex/RELATORIO-CODEX-1.md; date; grep '"'ngc =' src/dados.py" in /home/pedro/repo/Active/sistematicas-healpix
+ succeeded in 0ms:
+833 codex/RELATORIO-CODEX-1.md
+## Colab
+
+Ficou para o Colab apenas o lote de 1.500 sementes. Reserve cerca de 10 GB para a saída. Na raiz com o mesmo pacote LRG, o comando abaixo usa sementes novas, separadas das 50 de desenvolvimento. Repetir o comando retoma arquivos completos com a mesma configuração.
+
+```bash
+python scripts/gerar_mocks.py --inicio 50 --quantidade 1500 --b 2 --fnl 0 \
+  --saida saidas/mocks/bin1_colab --figuras saidas/figuras/mocks/colab
+```
+
+A decisão em aberto é a faixa de ℓ para a análise cosmológica após validar a janela.
+Thu Dec 17 18:21:41 -03 2026
+    ngc = b > 0     # colatitude galáctica < 90° ⇒ hemisfério norte
+
+codex
+O teste independente com `healpy.query_polygon` confirmou as associações dos 12.264 CCDs conferidos, incluindo todos os que exigiram reconstrução dos cantos. Estou fechando o relatório com os números de validação, as limitações e o comando para gerar as 1.500 sementes no Colab.
+exec
+/usr/bin/bash -lc "cat > codex/RELATORIO-CODEX-1.md <<'MD'
+# Rodada 1 — simulações, dobras e exposições
+
+**Etapa local concluída.** Gerei 50 céus pareados, implementei as três geometrias de validação e processei o catálogo DECam completo. Os 10 testes passaram com "'`.venv/bin/python -m unittest discover -s tests -v`.
+
+## Correção importante para as dobras regionais
+
+Encontrei **9.357 rótulos divergentes** em `src/dados.py`. A chamada em radianos usa a segunda saída de `hp.Rotator` (longitude) como latitude. A [fronteira DR9](https://www.legacysurvey.org/dr9/description/) exige declinação > 32,375° e latitude galáctica positiva. Usei `_, lat = hp.Rotator(coord=['"'C','G'])(ra, dec, lonlat=True)"'` em graus. O Astropy confirmou todos os pixels. Mantive o leitor compartilhado intacto.
+
+Em `saidas/mocks/bin1/geometria.npz`, salvei os rótulos conferidos com essa fronteira e a máscara DES. Para o arquivo aberto como `g`, use `regioes(g['"'hpix'], g['regiao'])"'`. As dobras são DECaLS (178.508 pixels), DES (96.259) e Norte (96.570).
+
+## Mocks e validação
+
+`scripts/gerar_mocks.py` e `src/mocks.py` produziram `mock_0000.npz` a `mock_0049.npz` e `meta.json` na mesma pasta. Conferi os 12 arrays por arquivo e reproduzi exatamente a semente 0. A máscara do bin 1 Main LRG tem 371.337 pixels RING em NSIDE 256 e 17.215,48 deg² efetivos.
+
+- CAMB linear de densidade, [Planck 2018](https://arxiv.org/abs/1807.06209), b = 2, [n(z) combinada](https://data.desi.lbl.gov/public/papers/c3/lrg_xcorr_2023/v1/redshift_dist/) suavizada com σ = 0,02 para estabilizar a spline. A projeção de Limber independente diferiu até 1,1% em nove multipolos entre 50 e 767.
+- Inverti ξ gaussiana = log(1 + ξ alvo) por quadratura para preservar o espectro lognormal. Com janela de disco de área equivalente, o erro teórico máximo foi 0,253% em ℓ de 2 a 767. Usei fNL = 0 e testei ±30 na semente 0. A opção aproxima Δb(ℓ) no z médio 0,470, sem bispectro primordial.
+- Os pares compartilham δ e ruído por desbaste e superposição de Poisson. Ajustei a linear nos 16 mapas. As demais injeções são sintéticas, com limiar e interação em z mais poeira, halo Gaia de σ = 1°, degrau de 6% e estrelas espúrias de 3%. Na aditiva, λ/(n̄ f_pix) = 0,97(1+δ) + 0,03 S/⟨S⟩. **F_aditiva representa δ = 0** e seu inverso não recupera o contraste original.
+
+| Verificação | Resultado |
+|---|---|
+| Objetos por pixel cheio | 4,30975 simulados para alvo 4,30951 |
+| Erro máximo da média de F ponderada por área | 3,9 × 10⁻¹⁰ |
+| Raiz do erro quadrático médio nos decis dos 16 mapas | 0,00091 a 0,00095 nas cinco famílias |
+| [Pseudo-Cℓ limpo](../saidas/figuras/mocks/cl_limpo.png) / teoria por [banda](../saidas/figuras/mocks/bandas.csv) | 0,988 a 1,020 em ℓ de 65 a 500. Em 2–4 e 5–9, 1,094 e 0,930 |
+
+Subtraí o ruído e usei Σ f_pix²/N_céu = 0,37447. A faixa de ℓ para inferência de fNL segue em aberto até validar o acoplamento de modos. Os cinco painéis de densidade estão em `saidas/figuras/mocks/`.
+
+## Dobras e exposições
+
+`src/dobras.py` oferece `aleatorias`, `regioes` e `blocos` equilibrados por tamanho, profundidade z e E(B−V). Testei pais 4, 8 e 16. Com `d, ex = blocos(hpix, 8, 5, 42, faixa=1)`, cada teste teve 74.134 a 74.402 pixels. O treino `(d != j) & ~ex[j]` reteve apenas 35.229 a 49.901 pixels. Convém igualar tamanhos ao comparar faixas.
+
+`scripts/montar_exposicoes.py` e `src/exposicoes.py` leram 6.388.340 CCDs em lotes. Exigi o centro HEALPix no quadrilátero esférico, ignorando máscaras internas e cobertura parcial. O teste com `healpy.query_polygon` coincidiu em 12.264 CCDs, incluindo os 2.467 sem cantos reconstruídos por WCS linear.
+
+- Em `saidas/exposicoes/`, `csr.npz` indexa `ccds.npy` por `idx[ptr[i]:ptr[i+1]]`. São 5.058.309 associações, 4.914.345 CCDs e 99.771 exposições distintas. Unidades em `meta.json`.
+- `resumos.npz` traz contagens, fração [rejeitada pelo DR9](https://www.legacysurvey.org/dr9/bitmasks/#ccd-cuts) (inclui corte de profundidade), quantis 10/50/90 de seeing e profundidade e dispersão do MJD por banda. Estatísticas usam visitas aceitas, com NaN para ausências. Recalculei 500 resumos por banda.
+- Recomendo começar pelo Sul, com cobertura em 274.712 de 274.767 pixels e correlação de Spearman de 0,897 a 0,905 entre visitas aceitas e NOBS. Só 5.028 de 96.570 pixels do Norte têm DECam.
+
+## Colab
+
+Resta gerar 1.500 sementes novas, separadas das 50 de desenvolvimento. Reserve cerca de 10 GB. Repetir o comando retoma o lote na mesma configuração.
+
+```bash
+python scripts/gerar_mocks.py --inicio 50 --quantidade 1500 --b 2 --fnl 0 '"\\
+  --saida saidas/mocks/bin1_colab --figuras saidas/figuras/mocks/colab
+"'```
+MD
+wc -w codex/RELATORIO-CODEX-1.md; date; git status --short; ls -l saidas/mocks/bin1/mock_*.npz | wc -l' in /home/pedro/repo/Active/sistematicas-healpix
+ succeeded in 0ms:
+676 codex/RELATORIO-CODEX-1.md
+Thu Dec 17 18:22:25 -03 2026
+ M codex/codex-rodada1.log
+ M scripts/gerar_mocks.py
+?? codex/RELATORIO-CODEX-1.md
+?? notas/ENVIO-CHATGPT-COMPLETO.md
+?? notas/PROMPT-CHATGPT.txt
+?? scripts/montar_exposicoes.py
+?? src/dobras.py
+?? src/exposicoes.py
+?? tests/
+50
+
+exec
+/usr/bin/bash -lc 'export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLBACKEND=Agg MPLCONFIGDIR="$PWD/saidas/mocks/.mpl" TMPDIR="$PWD/saidas/mocks" PYTHONDONTWRITEBYTECODE=1; espera-memoria 1000 && .venv/bin/python -m unittest discover -s tests -v; .venv/bin/python scripts/gerar_mocks.py --help; .venv/bin/python scripts/montar_exposicoes.py --help; git diff --check -- scripts/gerar_mocks.py; grep -nE '"'ngc =|Rotator' src/dados.py; date" in /home/pedro/repo/Active/sistematicas-healpix
+ succeeded in 6150ms:
+test_aleatorias (test_dobras.Dobras.test_aleatorias) ... ok
+test_dois_aneis_com_buraco (test_dobras.Dobras.test_dois_aneis_com_buraco) ... ok
+test_invalidos (test_dobras.Dobras.test_invalidos) ... ok
+test_pai_indivisivel_e_faixa (test_dobras.Dobras.test_pai_indivisivel_e_faixa) ... ok
+test_regioes (test_dobras.Dobras.test_regioes) ... ok
+test_meridiano_e_orientacao (test_exposicoes.Exposicoes.test_meridiano_e_orientacao) ... ok
+test_visita_unica_rejeicao_e_ausencia (test_exposicoes.Exposicoes.test_visita_unica_rejeicao_e_ausencia) ... ok
+test_estrelas_independentes_do_campo (test_mocks.Mocks.test_estrelas_independentes_do_campo) ... ok
+test_inversao_lognormal_e_reprodutibilidade (test_mocks.Mocks.test_inversao_lognormal_e_reprodutibilidade) ... ok
+test_normalizacao_e_regressao (test_mocks.Mocks.test_normalizacao_e_regressao) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.098s
+
+OK
+usage: gerar_mocks.py [-h] [--quantidade QUANTIDADE] [--inicio INICIO] [--b B]
+                      [--fnl FNL] [--saida SAIDA] [--figuras FIGURAS]
+
+Gera e valida o lote. Na raiz, python scripts/gerar_mocks.py --quantidade 50.
+
+options:
+  -h, --help            show this help message and exit
+  --quantidade QUANTIDADE
+  --inicio INICIO
+  --b B
+  --fnl FNL
+  --saida SAIDA
+  --figuras FIGURAS
+usage: montar_exposicoes.py [-h] [--catalogo CATALOGO] [--saida SAIDA]
+                            [--lote LOTE]
+
+Constrói CSR e resumos por pixel da máscara Main LRG do bin 1.
+
+options:
+  -h, --help           show this help message and exit
+  --catalogo CATALOGO
+  --saida SAIDA
+  --lote LOTE
+57:    l, b = hp.Rotator(coord=["C", "G"])(np.radians(90 - dec), np.radians(ra))
+58:    ngc = b > 0     # colatitude galáctica < 90° ⇒ hemisfério norte
+Thu Dec 17 18:22:44 -03 2026
+
+ succeeded in 385488ms:
+Norte/Sul com CCD: 5028 274712 274767
+dados ausentes [('fwhm', 0), ('seeing', 0), ('ccdskysb', 524), ('ccdzpt', 225661), ('exptime', 0), ('airmass', 0), ('mjd_obs', 0), ('galdepth', 1965)]
+contagens [   0.   10.   29.   43. 2951.]
+g 4.0 0.9036048972048402 1.2594049 23.868607
+r 4.0 0.8971124348593121 1.1418605 23.362812
+z 4.0 0.9047704667224635 1.0488223 22.330067
+Resumos OK
+Consulta independente 9800 7832
+
+exec
+/usr/bin/bash -lc "grep -A8 'def regioes' src/dados.py; ls -lh codex/RELATORIO-CODEX-1.md; git status --short; tail -10 saidas/mocks/bin1/meta.json" in /home/pedro/repo/Active/sistematicas-healpix
+ succeeded in 0ms:
+def regioes(ra, dec, hpix):
+    """norte = BASS/MzLS (DEC > 32.375 no hemisfério galáctico norte); DES pelo mapa público."""
+    des = hp.read_map(DES, verbose=False) if "verbose" in hp.read_map.__code__.co_varnames else hp.read_map(DES)
+    em_des = des[hpix] > 0
+    l, b = hp.Rotator(coord=["C", "G"])(np.radians(90 - dec), np.radians(ra))
+    ngc = b > 0     # colatitude galáctica < 90° ⇒ hemisfério norte
+    norte = (dec > 32.375) & ngc
+    r = np.full(len(hpix), "decals", dtype=object)
+    r[norte] = "norte"
+-rw-r--r-- 1 pedro pedro 4.6K Dec 17 18:22 codex/RELATORIO-CODEX-1.md
+ M codex/codex-rodada1.log
+ M scripts/gerar_mocks.py
+?? codex/RELATORIO-CODEX-1.md
+?? scripts/montar_exposicoes.py
+?? src/dobras.py
+?? src/exposicoes.py
+?? tests/
+  "completo": true,
+  "rms_densidade": {
+    "linear": 0.0009336881119479844,
+    "nao_linear": 0.0009444289689076918,
+    "nao_local": 0.0009300269207042287,
+    "degrau": 0.0009128129831905137,
+    "aditiva": 0.000914417406574146
+  },
+  "nbar_limpo": 4.309749809365937
+}
+codex
+Rodada 1 concluída. O [relatório final](codex/RELATORIO-CODEX-1.md) registra as decisões, validações e instruções de reprodução.
+
+- **50 mocks pareados** gerados com as cinco famílias de contaminação.
+- **Três geometrias de dobras** implementadas.
+- **6.388.340 CCDs** processados, com índice CSR e resumos por pixel.
+- **10 testes aprovados.**
+
+Encontrei uma divergência de 9.357 pixels na classificação Norte/Sul. Salvei os rótulos corrigidos sem modificar `src/dados.py`, conforme combinado.
+
+O lote de 1.500 sementes ficou preparado para execução no Colab.
+tokens used
+151,726
+Rodada 1 concluída. O [relatório final](codex/RELATORIO-CODEX-1.md) registra as decisões, validações e instruções de reprodução.
+
+- **50 mocks pareados** gerados com as cinco famílias de contaminação.
+- **Três geometrias de dobras** implementadas.
+- **6.388.340 CCDs** processados, com índice CSR e resumos por pixel.
+- **10 testes aprovados.**
+
+Encontrei uma divergência de 9.357 pixels na classificação Norte/Sul. Salvei os rótulos corrigidos sem modificar `src/dados.py`, conforme combinado.
+
+O lote de 1.500 sementes ficou preparado para execução no Colab.

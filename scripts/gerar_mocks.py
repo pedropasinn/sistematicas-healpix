@@ -10,6 +10,8 @@ import sys
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 os.environ.setdefault('OMP_NUM_THREADS', '3')
+os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
+os.environ.setdefault('MKL_NUM_THREADS', '1')
 os.environ.setdefault('MPLBACKEND', 'Agg')
 
 import camb
@@ -19,35 +21,16 @@ import numpy as np
 from astropy.io import fits
 
 from src import espectro, mocks
+from src.dados import carregar_tabela
 
 BASE = RAIZ / 'dados/lrg_xcorr'
 NZ = BASE / 'redshift_dist/main_lrg_pz_dndz_iron_v0.4_dz_0.02.txt'
 GAIA = BASE / 'misc/pixweight-dr7.1-0.22.0_stardens_64_ring.fits'
+DES = BASE / 'misc/hp_in_des_256_ring.fits.gz'
 
 
 def atributos(d):
-    t = fits.getdata(BASE/'misc/imaging_systematics_maps_and_weights_256.fits')
-    linha = np.full(hp.nside2npix(256), -1, dtype=int)
-    linha[t['HPXPIXEL']] = np.arange(len(t))
-    i = linha[d['hpix']]
-    if (i < 0).any():
-        raise ValueError("Pixels fora do mapa de imageamento")
-    prof = 22.5 - 2.5*np.log10(5/np.sqrt(t['GALDEPTH_Z'][i]))
-    return prof, t['PSFSIZE_Z'][i], t['EBV'][i]
-
-
-def carregar_tabela(bin, nside):
-    if (RAIZ/'src/dados.py').exists():
-        from src.dados import carregar_tabela as carregar
-        return carregar(bin=bin, nside=nside)
-    t = fits.getdata(BASE/f'misc/imaging_systematics_maps_and_weights_{nside}.fits')
-    nomes = ['EBV', 'GALDEPTH_G', 'GALDEPTH_R', 'GALDEPTH_Z',
-             'PSFSIZE_G', 'PSFSIZE_R', 'PSFSIZE_Z', 'PSFDEPTH_W1']
-    ok = t['FRACAREA'] >= .5
-    s = np.column_stack([t[k][ok] for k in nomes])
-    return dict(hpix=t['HPXPIXEL'][ok], n=t[f'main_bin_{bin}_nobj'][ok],
-                fpix=t['FRACAREA'][ok], nomes=nomes, s=s, nside=nside,
-                area_pix_deg2=hp.nside2pixarea(nside, degrees=True))
+    return (d['s'][:, d['nomes'].index(k)] for k in ('GALDEPTH_Z', 'PSFSIZE_Z', 'EBV'))
 
 
 def preparar(d, b, fnl):
@@ -109,7 +92,8 @@ def figuras_densidade(pasta, d, acumulado, fatores):
         linhas = (len(grupos)+2)//3
         fig, axes = plt.subplots(linhas, 3, figsize=(11, 2.2*linhas+.7), layout='constrained',
                                  squeeze=False)
-        fig.suptitle(f'LRG • bin 1   |   {nome.replace("_", " ")}   |   densidade relativa',
+        titulo = nome.replace('nao_', 'não ')
+        fig.suptitle(f'LRG • bin 1   |   {titulo}   |   densidade relativa',
                      weight='bold')
         desvios = []
         for ax, rotulo, (j, area, ok, x) in zip(axes.flat, d['nomes'], grupos):
@@ -142,7 +126,7 @@ def executar(args):
     pasta, figs = args.saida, args.figuras
     pasta.mkdir(parents=True, exist_ok=True)
     figs.mkdir(parents=True, exist_ok=True)
-    d = carregar_tabela(bin=1, nside=256)
+    d = carregar_tabela(bin=1)
     h, fp, nside = d['hpix'], np.asarray(d['fpix'], float), d['nside']
     nbar = d['n'].sum()/fp.sum()
     teo, fatores, beta = preparar(d, args.b, args.fnl)
@@ -168,7 +152,10 @@ def executar(args):
         raise ValueError("Mocks sem metadados. Escolha outra --saida")
     dados_meta = dict(config=config, sementes=list(sementes), completo=False)
     meta.write_text(json.dumps(dados_meta, indent=2))
-    np.savez(pasta/'geometria.npz', hpix=h, fpix=fp, **teo)
+    # Mesma fronteira usada no degrau e os rótulos públicos de DES.
+    des = fits.getdata(DES)['in_des'][h]
+    regiao = np.where(mocks.norte_dr9(h, nside), 'norte', np.where(des, 'des', 'decals'))
+    np.savez_compressed(pasta/'geometria.npz', hpix=h, fpix=fp, regiao=regiao, **teo)
     cls = []
     somas = {k: np.zeros(len(h)) for k in fatores}
     totais = []

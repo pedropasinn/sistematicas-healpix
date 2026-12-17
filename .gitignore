@@ -1,6 +1,6 @@
 dados/
-.venv/
-__pycache__/
 *.fits
 *.fits.gz
+__pycache__/
 saidas/
+.venv/
