@@ -56,12 +56,12 @@ def ajustar_gam(n, fpix, s, n_splines=10, lam=10.0, **_):
 
 # ---------------------------------------------------------------- B: boosting de Poisson
 
-def ajustar_boost(n, fpix, s, s_val=None, n_val=None, fpix_val=None, semente=0, **_):
+def ajustar_boost(n, fpix, s, s_val=None, n_val=None, fpix_val=None, semente=0, num_threads=10, **_):
     import lightgbm as lgb
     nb = nbar(n, fpix)
     par = dict(objective="poisson", learning_rate=0.05, num_leaves=15, min_data_in_leaf=2000,
                feature_fraction=0.8, bagging_fraction=0.8, bagging_freq=1, lambda_l2=10.0,
-               verbose=-1, seed=semente, num_threads=10)
+               verbose=-1, seed=semente, num_threads=num_threads)
     tr = lgb.Dataset(s, n, init_score=np.log(nb * fpix))
     vs = [lgb.Dataset(s_val, n_val, init_score=np.log(nb * fpix_val))] if s_val is not None else []
     cb = [lgb.early_stopping(50, verbose=False)] if vs else []
@@ -75,7 +75,8 @@ def ajustar_rede(n, fpix, s, s_val=None, n_val=None, fpix_val=None, semente=0,
                  camadas=(20, 20, 20), lr=1e-3, lote=4096, epocas=300, paciencia=15, l2=1e-5, **_):
     import torch
     torch.manual_seed(semente)
-    torch.set_num_threads(10)
+    import os
+    torch.set_num_threads(int(os.environ.get("OMP_NUM_THREADS", 10)))
     z = padronizador(s)
     nb = nbar(n, fpix)
     dims = [s.shape[1], *camadas]
@@ -84,7 +85,9 @@ def ajustar_rede(n, fpix, s, s_val=None, n_val=None, fpix_val=None, semente=0,
         blocos += [torch.nn.Linear(a, b), torch.nn.ReLU()]
     rede = torch.nn.Sequential(*blocos, torch.nn.Linear(dims[-1], 1), torch.nn.Softplus())
     opt = torch.optim.Adam(rede.parameters(), lr=lr, weight_decay=l2)
-    T = lambda a: torch.tensor(np.asarray(a), dtype=torch.float32)
+    disp = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    rede = rede.to(disp)
+    T = lambda a: torch.tensor(np.asarray(a), dtype=torch.float32, device=disp)
     X, N, E = T(z(s)), T(n), T(nb * fpix)
     if s_val is not None:
         Xv, Nv, Ev = T(z(s_val)), T(n_val), T(nb * fpix_val)
@@ -96,7 +99,7 @@ def ajustar_rede(n, fpix, s, s_val=None, n_val=None, fpix_val=None, semente=0,
     melhor, estado, espera = np.inf, None, 0
     for _ in range(epocas):
         rede.train()
-        for idx in torch.randperm(len(X)).split(lote):
+        for idx in torch.randperm(len(X), device=disp).split(lote):
             opt.zero_grad()
             l = perda(X[idx], N[idx], E[idx])
             l.backward()
@@ -119,7 +122,7 @@ def ajustar_rede(n, fpix, s, s_val=None, n_val=None, fpix_val=None, semente=0,
 
     def prever(x):
         with torch.no_grad():
-            return rede(T(z(x))).squeeze(1).numpy().astype(float)
+            return rede(T(z(x))).squeeze(1).cpu().numpy().astype(float)
     return prever
 
 

@@ -240,14 +240,21 @@ def teoria_linear(t, nmc=512):
     cl = t["cl"][:len(ell)].copy()
     cl[1:] *= (2*j1(x[1:])/x[1:])**2
     xyz = np.array(hp.pix2vec(ns, h))
-    cos = xyz.T@xyz
+    ang = xyz.T@xyz
+    np.clip(ang, -1, 1, out=ang)
+    np.arccos(ang, out=ang)
+    ang *= 65536/np.pi
     # Interpolação em cos(theta), concentrando amostras perto dos polos.
     theta = np.linspace(0, np.pi, 65537)
     xi = np.polynomial.legendre.legval(np.cos(theta), cl*(2*ell+1)/(4*np.pi))
-    S = np.empty_like(cos)
-    for lo in range(0, len(f), 256):
-        j = slice(lo, lo+256)
-        S[j] = np.interp(np.arccos(cos[j].clip(-1, 1)), theta, xi)
+    S = np.empty_like(ang)
+    def indices(lo):
+        j = slice(lo, lo+128)
+        idx = np.minimum(ang[j].astype(np.int32), 65535)
+        return j, idx, ang[j]-idx
+    for lo in range(0, len(f), 128):
+        j, idx, frac = indices(lo)
+        S[j] = xi[idx]*(1-frac)+xi[idx+1]*frac
     b = S@a
     S += a@b
     S -= b[:, None]
@@ -261,21 +268,23 @@ def teoria_linear(t, nmc=512):
         assert erros[nsb] < 1e-5
     # Traço com núcleo de Legendre. Mesma quadratura direta que anafast(iter=0).
     bordas = [2, 10, 20, 50, 80]
+    kernels = []
+    for l, b in zip(bordas, bordas[1:]):
+        coef = np.r_[np.zeros(l), np.ones(b-l)/(b-l)]
+        kernels.append(np.polynomial.legendre.legval(np.cos(theta), coef))
     def tracos(m):
         m *= f[:, None]
         m *= f
-        tot = np.zeros(len(bordas)-1)
+        hist = np.zeros_like(theta)
         for lo in range(0, len(f), 128):
-            j = slice(lo, lo+128)
-            ang = np.arccos(cos[j].clip(-1, 1))
-            for k, (l, b) in enumerate(zip(bordas, bordas[1:])):
-                coef = np.r_[np.zeros(l), np.ones(b-l)/(b-l)]
-                kernel = np.polynomial.legendre.legval(np.cos(theta), coef)
-                tot[k] += np.sum(m[j]*np.interp(ang, theta, kernel))
+            j, idx, frac = indices(lo)
+            hist[:-1] += np.bincount(idx.ravel(), (m[j]*(1-frac)).ravel(), minlength=65536)
+            hist[1:] += np.bincount(idx.ravel(), (m[j]*frac).ravel(), minlength=65536)
+        tot = np.array(kernels)@hist
         return tot*hp.nside2pixarea(ns)/(f@f)
     base = tracos(S.copy())
     teorico = {j: tracos(diferenca_cov(S, *par))/base for j, par in op.items()}
-    del S, cos
+    del S, ang
     def medir(d):
         m = E.mapa_cheio(ns, h, f*d)
         return E.binar(hp.anafast(m, iter=0, lmax=79), bordas)[1]

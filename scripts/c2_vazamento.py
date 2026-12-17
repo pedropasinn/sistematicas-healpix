@@ -22,21 +22,21 @@ sys.dont_write_bytecode = True
 from src import vazamento as V
 
 
-def simular(i):
+def simular(chave):
+    i, fam = chave
+    destino = pasta / f"{i:05d}_{fam}.csv"
+    if destino.exists():
+        return
     with V.limites(not args.completo, args.ns):
-        for fam in args.familias:
-            destino = pasta / f"{i:05d}_{fam}.csv"
-            if destino.exists():
-                continue
-            inicio = time.monotonic()
-            linhas = list(V.analisar(t, baixo, i, [fam], args.metodos, args.geometrias,
-                                     not args.completo, args.mocks))
-            with destino.with_suffix(".part").open("w") as arq:
-                w = csv.DictWriter(arq, fieldnames=linhas[0])
-                w.writeheader()
-                w.writerows(linhas)
-            destino.with_suffix(".part").replace(destino)
-            print(i, fam, round(time.monotonic()-inicio, 1), "s", flush=True)
+        inicio = time.monotonic()
+        linhas = list(V.analisar(t, baixo, i, [fam], args.metodos, args.geometrias,
+                                 not args.completo, args.mocks))
+        with destino.with_suffix(".part").open("w") as arq:
+            w = csv.DictWriter(arq, fieldnames=linhas[0])
+            w.writeheader()
+            w.writerows(linhas)
+        destino.with_suffix(".part").replace(destino)
+        print(i, fam, round(time.monotonic()-inicio, 1), "s", flush=True)
 
 
 if __name__ == "__main__":
@@ -67,4 +67,4 @@ if __name__ == "__main__":
     torch.set_num_threads(1)
     ids = range(args.inicio, args.inicio+args.quantidade)
     with get_context("fork").Pool(args.processos) as pool:
-        list(pool.imap_unordered(simular, ids))
+        list(pool.imap_unordered(simular, ((i, f) for i in ids for f in args.familias)))
