@@ -46,7 +46,9 @@ def comparar(tag, modelo, ns, replica):
 
 if __name__=='__main__':
     ensaios = [('principal','restrito',64,'replica'), ('variancia','livre',64,'replica'),
-               ('principal','restrito',128,'replica'), ('sobreposicao','livre',64,'replica_mista')]
+               ('principal','restrito',128,'replica'), ('sobreposicao','livre',64,'replica_mista'),
+               ('transporte1421','livre',64,'transporte3451'),
+               ('transporte1421','restrito',128,'transporte3451')]
     linhas = []
     for args in ensaios:
         if (OUT/args[3]/f'ns{args[2]}'/args[1]).is_dir():

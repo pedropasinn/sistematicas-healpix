@@ -30,10 +30,16 @@ def diagnosticar(t):
         p = tr[:, 1]
         aa = np.array([ess(c) for c in a.T])
         pp = np.array([ess(c) for c in p.T])
+        # p é o coeficiente de G em unidades da densidade fiducial.
+        # Verdade somente para aferição após o ajuste.
+        alvo = .03 if fam == 'aditiva' else 0.
+        lo, hi = np.quantile(p, [.16, .84], axis=0)
+        cobre = np.mean((lo <= alvo) & (alvo <= hi))
         dif = (a[:len(a)//2].mean(axis=0)-a[len(a)//2:].mean(axis=0))
         saida.append(dict(ns=ns,nome=nome,modelo=modelo,familia=fam,ceus=len(g),
                           ess_a_med=np.median(aa),ess_a_min=aa.min(),
                           ess_p_med=np.nanmedian(pp) if np.isfinite(pp).any() else np.nan,
+                          cob_p=cobre, largura_p=np.mean(hi-lo)/2,
                           delta_metades=dif.mean(),ep_metades=dif.std(ddof=1)/np.sqrt(len(g)),
                           erro_medio_mc=np.linalg.norm(g.ep_mc)/len(g),zmin=g.zmin.min(),
                           a_min=a.min(),a_max=a.max(),aceite_p=g.aceite_p.mean(),

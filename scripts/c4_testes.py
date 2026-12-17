@@ -5,7 +5,7 @@ from scipy.integrate import quad
 from scipy.special import expit
 
 from src.campo.hmc import energia, Campo, proposta, stencil
-from src.campo.posterior import Modelo, log_peso_spike
+from src.campo.posterior import Modelo, log_peso_spike, transporte
 
 
 def verificar(ns):
@@ -46,13 +46,26 @@ def verificar(ns):
     y2, r2 = proposta(yp, a, p, n, campo.fixa, campo.massa_inv, -vp, eps, 1)
     np.testing.assert_allclose(y2, y, atol=1e-11)
     np.testing.assert_allclose(ratio+r2, 0., atol=1e-8)
+    # Mudança de coordenadas conjunta. Compara a forma de baixo posto com
+    # a densidade completa do campo mais o jacobiano em N+1 dimensões.
+    pp = p[::-1].copy()
+    h = pp-p
+    yy, aa, dif = transporte(m, y, a, p, pp, h)
+    rec, orig, inv = transporte(m, yy, aa, pp, p, -h)
+    np.testing.assert_allclose(rec, y, atol=1.e-12)
+    np.testing.assert_allclose(orig, a, atol=1.e-12)
+    np.testing.assert_allclose(inv+dif, 0., atol=1.e-8)
+    def prior(y, a):
+        z = y + (a-1)*m.v0[:,None]
+        return -(m.alpha+1)*np.log(a)-.5*(m.P(z)*z).sum(axis=0)/a
+    np.testing.assert_allclose(dif, prior(yy,aa)-prior(y,a)+(len(y)+2)*h, atol=1e-7)
     for mu in (-.015, 0., .025, .13):
         sd = .007
         integral = quad(lambda v: np.exp(-.5*((v-mu)/sd)**2), 0., .15)[0]
         odds = np.exp(-.5*(mu/sd)**2)*.15/integral
         np.testing.assert_allclose(log_peso_spike(mu, sd, .15, .5), np.log(odds), atol=1.e-9)
     print('Erro relativo máximo do gradiente', erro)
-    print('Reversibilidade, precisão, massa da proposta e gradiente OK')
+    print('Reversibilidade, transporte, precisão, massa da proposta e gradiente OK')
     for nome in ['estelar','restrito','livre']:
         modelo = Modelo(ns, nome)
         print(nome, 'escala de erro em p só pela média, sem Poisson', modelo.gg**(-.5))
