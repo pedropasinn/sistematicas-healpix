@@ -87,11 +87,18 @@ if __name__ == "__main__":
     p.add_argument("--procs", type=int, default=8)
     p.add_argument("--threads", type=int, default=1)
     p.add_argument("--saida", default="saidas/mocks_metodos")
+    p.add_argument("--parte", default="0/1", help="fatia k/n das tarefas, para dividir entre máquinas")
     a = p.parse_args()
     Path(a.saida).mkdir(parents=True, exist_ok=True)
     arqs = sorted(f for pasta in sorted(glob.glob(a.pastas)) for f in glob.glob(f"{pasta}/mock_*.npz"))[: a.max]
     tarefas = [(f, fam, m, g, a.saida) for f in arqs for fam in a.familias.split(",")
                for m in a.metodos.split(",") for g in a.geometrias.split(",")]
+    custo = lambda t: (t[2] == "boost") * (10 if t[3] == "aleatorias" else 1)
+    tarefas.sort(key=custo)                     # baratas primeiro
+    k, nfat = map(int, a.parte.split("/"))
+    caras = [t for t in tarefas if custo(t) >= 10]
+    tarefas = [t for t in tarefas if custo(t) < 10] if k == 0 else []
+    tarefas += caras[k::nfat]                   # as caras são divididas entre as fatias
     print(f"{len(arqs)} céus, {len(tarefas)} tarefas", flush=True)
     feitas = 0
     with Pool(a.procs, initializer=iniciar, initargs=(a.threads,)) as pool:
