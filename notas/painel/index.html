@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistemáticas HEALPix: diário de método</title>
+<meta name="claude:search" content="Painel metodológico de um projeto de mitigação de sistemáticas de imageamento em mapas HEALPix de contagem de galáxias. Abas com o problema, os dados públicos, os métodos, os resultados, o teste de vazamento, o que está rodando e o que está planejado. Visual branco, preto e azul, com diagramas e barras.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0d10);--ink:light-dark(#0b0b0f,#eceef2);--mut:light-dark(#5b5f6a,#9aa0ab);--line:light-dark(#e3e5ea,#262a31);--soft:light-dark(#f3f5f9,#15181e);--azul:light-dark(#1d4ed8,#6b93ff);--azul2:light-dark(#dbe6ff,#1a2650);--coral:light-dark(#d9480f,#ff8a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15.5px/1.5 Figtree,system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+header{padding:16px max(2.5vw,16px) 10px}
+h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01em}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 230px;min-height:0}
+main{min-height:0;overflow:auto;padding:4px max(2.5vw,16px) 20px}
+nav{border-inline-start:1px solid var(--line);padding:6px 0;overflow:auto}
+nav a{display:block;padding:9px 18px;color:var(--azul);text-decoration:none;font-weight:500;font-size:15px}
+nav a[aria-current]{background:var(--azul2);color:var(--ink);font-weight:700}
+nav a:focus-visible{outline:2px solid var(--azul);outline-offset:-2px}
+h2{font-size:22px;line-height:1.15;margin:6px 0 12px;font-weight:700}
+h3{font-size:16px;margin:0 0 6px;font-weight:700}
+p{margin:0 0 10px;text-align:justify;hyphens:auto}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.box{background:var(--soft);border-radius:10px;padding:14px 16px}
+.fig{display:flex;flex-wrap:wrap;gap:10px 28px;margin:4px 0 14px}
+.fig b{display:block;font-size:28px;line-height:1;font-weight:800}
+.fig span{color:var(--mut);font-size:13.5px}
+.mut{color:var(--mut)}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;border-radius:99px;padding:2px 9px;white-space:nowrap}
+.feito{background:var(--azul);color:#fff}.rodando{background:var(--azul2);color:var(--azul)}.plan{background:var(--soft);color:var(--mut);outline:1px solid var(--line)}.cai{background:var(--coral);color:#fff}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 10px;align-items:center;font-size:14px}
+.bar{height:14px;border-radius:3px;background:var(--azul)}
+.bar.b2{background:var(--azul2)}.bar.c{background:var(--coral)}
+.track{background:var(--soft);border-radius:3px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+svg{max-width:100%;height:auto;display:block}
+.met{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.met .box h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.met .box p{font-size:14px;margin:4px 0 0}
+.passos{counter-reset:p;display:grid;gap:8px}
+.passo{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+.passo i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px}
+.katex{font-size:1.05em}
+.eq{margin:8px 0 12px;overflow-x:auto}
+@media(max-width:820px){body{overflow:auto;display:block}.app{display:flex;flex-direction:column-reverse}nav{border:0;border-bottom:1px solid var(--line);display:flex;overflow-x:auto;padding:0}nav a{flex:none;padding:10px 12px}main{overflow:visible}.g2,.g3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><h1>Sistemáticas HEALPix: diário de método</h1></header>
+<div class="app">
+<main id="main">
+
+<section id="panorama">
+<h2>O vazamento pela validação é real; a referência passa a ser a projeção linear com dobras em blocos</h2>
+<div class="fig">
+<div><b>371.337</b><span>pixels nside 256</span></div>
+<div><b>1,41 mi</b><span>LRGs no bin 1</span></div>
+<div><b>16</b><span>mapas de sistemática</span></div>
+<div><b>1.500</b><span>céus simulados pareados</span></div>
+<div><b>6,9%</b><span>potência que o boosting tira de um céu sem sistemática</span></div>
+</div>
+<figure style="margin:0 0 12px">
+<svg viewBox="0 0 1000 300" role="img" aria-label="Fluxo do projeto: dados públicos e céus simulados alimentam métodos de correção, avaliados por validação com contaminação conhecida, até um veredito">
+<defs><marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
+<g font-family="Figtree,sans-serif" font-size="13" fill="currentColor">
+<rect x="10" y="20" width="200" height="110" rx="10" fill="var(--azul)"/><text x="110" y="48" text-anchor="middle" fill="#fff" font-weight="700" font-size="15">Dados reais</text><text x="110" y="72" text-anchor="middle" fill="#fff">DESI LRG DR9, bin 1</text><text x="110" y="92" text-anchor="middle" fill="#fff">contagens n por pixel</text><text x="110" y="112" text-anchor="middle" fill="#fff">+ 16 mapas s</text>
+<rect x="10" y="170" width="200" height="110" rx="10" fill="var(--azul)"/><text x="110" y="198" text-anchor="middle" fill="#fff" font-weight="700" font-size="15">Céus simulados</text><text x="110" y="222" text-anchor="middle" fill="#fff">δ lognormal (CAMB)</text><text x="110" y="242" text-anchor="middle" fill="#fff">5 contaminações F</text><text x="110" y="262" text-anchor="middle" fill="#fff">limpo e sujo, mesma δ</text>
+<rect x="290" y="60" width="210" height="180" rx="10" fill="var(--soft)" stroke="var(--line)"/><text x="395" y="88" text-anchor="middle" font-weight="700" font-size="15">Métodos de correção</text>
+<text x="310" y="116">linear, quadrática, GAM</text><text x="310" y="138">boosting, rede (Poisson)</text><text x="310" y="160">rede em grafo (E)</text><text x="310" y="182">projeção e prior (G linear)</text><text x="310" y="204" fill="var(--mut)">campo (G), simulações (H)</text><text x="310" y="226" fill="var(--mut)">exposições (F), população (L)</text>
+<rect x="580" y="60" width="200" height="180" rx="10" fill="var(--soft)" stroke="var(--line)"/><text x="680" y="88" text-anchor="middle" font-weight="700" font-size="15">Validação</text>
+<text x="598" y="116">geometria das dobras</text><text x="598" y="138">pixels × blocos × regiões</text><text x="598" y="160">potência removida (nulo)</text><text x="598" y="182">erro de F vs. verdade</text><text x="598" y="204">viés e cobertura de A</text><text x="598" y="226">critérios congelados</text>
+<rect x="860" y="105" width="130" height="90" rx="10" fill="var(--ink)"/><text x="925" y="140" text-anchor="middle" fill="var(--bg)" font-weight="700" font-size="15">Veredito</text><text x="925" y="164" text-anchor="middle" fill="var(--bg)">por método</text>
+<line x1="210" y1="75" x2="286" y2="120" stroke="currentColor" stroke-width="1.6" marker-end="url(#seta)"/><text x="232" y="86" font-size="12" fill="var(--mut)">ajusta F</text>
+<line x1="210" y1="225" x2="286" y2="180" stroke="currentColor" stroke-width="1.6" marker-end="url(#seta)"/><text x="222" y="232" font-size="12" fill="var(--mut)">F conhecida</text>
+<line x1="500" y1="150" x2="576" y2="150" stroke="currentColor" stroke-width="1.6" marker-end="url(#seta)"/><text x="538" y="142" text-anchor="middle" font-size="12" fill="var(--mut)">F̂</text>
+<line x1="780" y1="150" x2="856" y2="150" stroke="currentColor" stroke-width="1.6" marker-end="url(#seta)"/>
+</g></svg>
+</figure>
+<div class="g3">
+<div class="box"><h3>Já feito</h3><p>Leitura do paper (SYSNet, rede feedforward), pesquisa de abordagens, plano com 14 métodos, dados públicos baixados, métodos A, A′, B, C e E nos dados reais, 1.500 céus simulados, teste de vazamento e inferência conjunta linear.</p></div>
+<div class="box"><h3>Rodando agora</h3><p>Lote de 160 céus × todos os métodos em 4 sessões do Colab; exposições e população (Codex 2); inferência no nível do campo contra a contaminação aditiva (Codex 4); estimador treinado só em simulações (Codex 5).</p></div>
+<div class="box"><h3>Planejado</h3><p>Escala nativa na A100 (H e G), função de transferência por escala, modelo por exposição se houver ganho, e adaptar o pipeline aos dados do Mateus quando ele responder.</p></div>
+</div>
+</section>
+
+<section id="problema" hidden>
+<h2>A densidade observada mistura sinal cosmológico e resposta do telescópio, e separar os dois é o problema</h2>
+<div class="g2">
+<div>
+<p>Em cada pixel o número esperado de galáxias é a densidade média vezes a fração observada do pixel, vezes a flutuação cosmológica, vezes uma resposta às condições de observação:</p>
+<div class="eq" data-tex="\lambda_i=\bar n\,f_{{\rm pix},i}\,(1+\delta_i)\,F(s_i),\qquad n_i\sim{\rm Poisson}(\lambda_i)"></div>
+<p>O alvo é \(F\): estimá-la a partir dos 16 mapas \(s_i\) e corrigir cada pixel com o peso \(w_i=1/\hat F(s_i)\). Os métodos ajustam \(F\) maximizando a verossimilhança de Poisson</p>
+<div class="eq" data-tex="\mathcal L=\sum_i\big[\lambda_i-n_i\ln\lambda_i\big],\qquad \lambda_i=\bar n f_{{\rm pix},i}\hat F(s_i)"></div>
+<p>O perigo é a <b>overcorrection</b>: qualquer pedaço de \(\delta\) que os mapas consigam prever é absorvido em \(\hat F\) e some do mapa corrigido. A regressão aprende, na verdade,</p>
+<div class="eq" data-tex="\hat F(s)\approx F(s)\,\big[1+\mathbb E(\delta\mid s)\big]"></div>
+<p>e com mapas suficientes para identificar a posição no céu, \(\mathbb E(\delta\mid s)\) deixa de ser zero.</p>
+</div>
+<div>
+<h3>Por que LSTM não é o caminho</h3>
+<p>A pergunta inicial era se uma LSTM ajudaria. O paper de referência (Rezaie et al. 2020, MNRAS 495, 1613) usa uma rede <i>feedforward</i>, não recorrente. Os pixels não formam uma sequência: a ordem RING ou NESTED é só uma convenção de numeração. Recorrência só faz sentido sobre a sequência de exposições de cada pixel, e mesmo assim um modelo de conjuntos (a ordem das exposições não importa) é mais natural. A LSTM ficou apenas como ablação do método F.</p>
+<h3>Como se mede o sucesso</h3>
+<p>Três réguas, sempre em céus simulados onde a verdade é conhecida: erro de \(\hat F\) contra \(F\); potência removida de um céu <b>sem</b> sistemática (vazamento); viés e cobertura da amplitude \(A\) do espectro. Critérios congelados antes: |viés| menor que 0,2 σ e ganho de pelo menos 10% no erro quadrático médio.</p>
+<div class="eq" data-tex="R_\ell=\frac{\langle \hat C_\ell^{\rm corrigido}\rangle}{\langle C_\ell^{\rm verdadeiro}\rangle},\qquad R_\ell<1\Rightarrow\text{sinal removido}"></div>
+</div>
+</div>
+</section>
+
+<section id="dados" hidden>
+<h2>Tudo é testado em dados públicos do DESI antes de tocar nos dados do Mateus</h2>
+<div class="g2">
+<div>
+<table class="stack"><thead><tr><th>Item</th><th>O que é</th></tr></thead><tbody id="tdados"></tbody></table>
+</div>
+<div>
+<h3>Os 16 mapas de sistemática</h3>
+<div id="mapas" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px"></div>
+<h3>Regiões do imageamento</h3>
+<div class="bars" id="regioes"></div>
+<p class="mut" style="margin-top:10px">O norte (BASS/MzLS) quase não tem exposições DECam: só 5.028 dos 96.570 pixels. Por isso o modelo por exposição começa pelo sul.</p>
+<h3 style="margin-top:12px">Céus simulados (Codex 1)</h3>
+<p>CAMB com Planck 2018, viés b = 2, n(z) do próprio bin, campo lognormal em nside 256, Poisson na mesma máscara. Para cada semente: a versão limpa e cinco contaminadas com a <b>mesma</b> δ, que permite comparar diferenças pareadas. As famílias: linear, não linear (limiares), halo estelar não local, degrau norte/sul e aditiva (intrusos estelares). 50 céus de desenvolvimento, 1.500 para o lote.</p>
+</div>
+</div>
+</section>
+
+<section id="metodos" hidden>
+<h2>Catorze métodos, do mais simples ao mais ambicioso, cada um com o seu estado</h2>
+<div class="met" id="lmet"></div>
+</section>
+
+<section id="reais" hidden>
+<h2>Nos dados reais, quanto mais flexível o método, mais ele limpa, e com dobras aleatórias limpa até o que não devia</h2>
+<div class="g2">
+<div>
+<h3>χ² de densidade contra os mapas (menor = mais limpo)</h3>
+<p class="mut" style="font-size:13.5px">Barra escura: dobras de pixels aleatórios. Barra clara: dobras em blocos de nside 8. Sem peso: 3.808.</p>
+<div class="bars" id="chi"></div>
+</div>
+<div>
+<h3>Potência em ℓ 80–130 (deveria ficar intacta)</h3>
+<p class="mut" style="font-size:13.5px">Sistemáticas pouco agem nessas escalas. Queda aqui é suspeita de sinal removido. Sem peso: 2,19 × 10⁻⁵.</p>
+<div class="bars" id="cl80"></div>
+<h3 style="margin-top:14px">Leitura</h3>
+<p>O boosting com pixels aleatórios derruba o χ² para 21, abaixo do que o ruído permitiria, e tira 8% da potência em ℓ 80–130. Com blocos, o χ² sobe para 675 e a potência volta ao valor sem peso. O GAM é o mais estável: limpa quase tanto quanto a rede nas duas geometrias e não mexe na potência de pequena escala. A rede em grafo, com blocos, ficou atrás do GAM.</p>
+</div>
+</div>
+</section>
+
+<section id="vazamento" hidden>
+<h2>Os mapas funcionam como impressão digital da posição, e por ela o modelo aprende δ</h2>
+<div class="fig">
+<div><b>79%</b><span>pixels localizados a menos de 1° só pelos 16 mapas (dobras aleatórias)</span></div>
+<div><b>10%</b><span>o mesmo com blocos de nside 8</span></div>
+<div><b>6,93%</b><span>potência removida de céu sem sistemática, ℓ 80–129, pixels</span></div>
+<div><b>0,005%</b><span>o mesmo com blocos</span></div>
+</div>
+<div class="g2">
+<div>
+<figure style="margin:0">
+<svg viewBox="0 0 460 210" role="img" aria-label="Com dobras de pixels aleatórios, todo pixel de teste tem vizinhos no treino; com blocos, o teste fica isolado">
+<g font-family="Figtree,sans-serif" font-size="13" fill="currentColor">
+<text x="105" y="18" text-anchor="middle" font-weight="700">Pixels aleatórios</text>
+<text x="345" y="18" text-anchor="middle" font-weight="700">Blocos</text>
+<g id="gradeA"></g><g id="gradeB"></g>
+<text x="105" y="204" text-anchor="middle" fill="var(--mut)">teste cercado de treino</text>
+<text x="345" y="204" text-anchor="middle" fill="var(--mut)">teste isolado em ilhas</text>
+</g></svg>
+<figcaption class="mut" style="font-size:13.5px">Azul: treino. Coral: teste. Com pixels aleatórios, o vizinho de cada pixel de teste (mesma δ, mapas quase iguais) está no treino, e o modelo "decora" δ pela combinação dos mapas.</figcaption>
+</figure>
+</div>
+<div>
+<h3>Mock nulo, sem sistemática nenhuma: fração da potência que sobra (nside 256, boosting)</h3>
+<div class="bars" id="nulo"></div>
+<p class="mut" style="font-size:13.5px;margin-top:8px">1 = nada removido. Escuro: pixels aleatórios. Claro: blocos de nside 8. Um céu; a média em 256 sai do lote do Colab.</p>
+<h3 style="margin-top:12px">Veredito do Codex 2</h3>
+<p>O boosting com dobras aleatórias está descartado como correção direta. Blocos de nside 4 ou 8 ficam como candidatos, mas não garantem recuperação: em ℓ 2–9 até os blocos suprimem potência. Diferença bloco 8 − pixel para o boosting em ℓ 2–9: +41,3 ± 2,0 pontos percentuais (10 céus, nside 64).</p>
+</div>
+</div>
+</section>
+
+<section id="conjunta" hidden>
+<h2>Marginalizar os 16 mapas custa só 0,15% de precisão, mas nada conserta a contaminação aditiva</h2>
+<div class="g2">
+<div>
+<p>Versão linear e gaussiana da inferência conjunta (método G no limite linear), em nside 32 a 64. Os mapas entram na covariância em vez de virarem pesos:</p>
+<div class="eq" data-tex="y=\delta+X\beta+\epsilon,\quad \beta\sim\mathcal N(0,\Lambda)\ \Rightarrow\ C(\theta)=S(A)+N+X\Lambda X^{\!\top}"></div>
+<p>Com \(\Lambda\to\infty\) é a projeção de modos (mode projection): qualquer combinação dos mapas é ignorada, sem estimar coeficientes que possam absorver sinal.</p>
+<h3>Viés da amplitude A, em unidades de 10⁻³ (50 céus)</h3>
+<div class="scroll"><table><thead><tr><th>Família</th><th class="n">Sem ajuste</th><th class="n">Projeção</th><th class="n">Peso pixel</th></tr></thead><tbody id="tvies"></tbody></table></div>
+</div>
+<div>
+<h3>Custo em largura do intervalo de A</h3>
+<div class="bars" id="custo"></div>
+<h3 style="margin-top:14px">Por que a aditiva resiste</h3>
+<p>Se uma fração \(p\) dos objetos são intrusos que não seguem δ,</p>
+<div class="eq" data-tex="n=\bar n f\big[(1-p)(1+\delta)F+p\,G\big]\ \Rightarrow\ \delta_{\rm obs}\approx(1-p)\,\delta"></div>
+<p>e a potência cai por \((1-p)^2\): com 3% de intrusos, −5,9%. Um peso multiplicativo remove a tendência média, mas não desfaz a diluição. Até o F verdadeiro deixa A 6% abaixo. Essa é a frente do Codex 4.</p>
+<h3>Dados reais</h3>
+<p>Sem ajuste Â = 1,022; com projeção Â = 1,0005 [0,979; 1,022]. A projeção de 16 mapas vira a referência de desenvolvimento.</p>
+</div>
+</div>
+</section>
+
+<section id="agora" hidden>
+<h2>Cinco frentes rodam em paralelo: quatro máquinas no Colab e três sessões do Codex</h2>
+<div id="frentes" class="g2"></div>
+</section>
+
+<section id="plano" hidden>
+<h2>Próximos passos, na ordem em que cada um depende do anterior</h2>
+<div class="passos" id="passos"></div>
+</section>
+
+<section id="correcoes" hidden>
+<h2>Erros encontrados no caminho, e como cada um foi resolvido</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>O que estava errado</th><th>Quem achou</th><th>Efeito</th><th>Correção</th></tr></thead><tbody id="terros"></tbody></table></div>
+</section>
+
+</main>
+<nav id="nav" aria-label="Seções"></nav>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const abas=[["panorama","Panorama"],["problema","O problema"],["dados","Dados"],["metodos","Métodos"],["reais","Dados reais"],["vazamento","Vazamento"],["conjunta","Inferência conjunta"],["agora","Rodando agora"],["plano","Planejado"],["correcoes","Erros e correções"]];
+const ST={feito:["feito","Feito"],rodando:["rodando","Rodando"],plan:["plan","Planejado"],cai:["cai","Descartado"]};
+const tag=s=>`<span class="tag ${ST[s][0]}">${ST[s][1]}</span>`;
+
+$("tdados").innerHTML=[
+["Catálogo","DESI Legacy Imaging DR9, LRG amostra principal, bin 1 de photo-z (z médio 0,47)"],
+["Mapas","imaging_systematics_maps_and_weights_256.fits: contagens, FRACAREA e mapas por pixel"],
+["Máscara","f_pix ≥ 0,2 e ao menos uma observação: 371.337 pixels, 17.215 deg²"],
+["n(z)","main_lrg_pz_dndz_iron_v0.4 (redshift do DESI)"],
+["Pesos públicos","coluna main_bin_1_weights: é o peso 1/F do ajuste linear do DESI"],
+["Exposições","ccds-annotated-decam-dr9: 6,4 milhões de CCDs resumidos por pixel"],
+["Catálogos","dr9_lrg_pzbins.fits e randoms (18 GB) para o teste de população"],
+["Comparação","mapas do Rezaie 2023 (Zenodo): pesos da rede e lineares publicados"]
+].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join("");
+
+$("mapas").innerHTML=["E(B−V)","estrelas","GALDEPTH g","GALDEPTH r","GALDEPTH z","PSFDEPTH g","PSFDEPTH r","PSFDEPTH z","PSFDEPTH W1","PSFDEPTH W2","PSFSIZE g","PSFSIZE r","PSFSIZE z","NOBS g","NOBS r","NOBS z"].map(m=>`<span class="tag plan" style="outline:0;background:var(--soft);color:var(--ink)">${m}</span>`).join("");
+
+const barras=(id,linhas,max,fmt)=>{$(id).innerHTML=linhas.map(([r,v,c])=>`<span>${r}</span><div class="track"><div class="bar ${c||""}" style="width:${Math.max(.6,100*v/max)}%"></div></div><span class="n" style="font-variant-numeric:tabular-nums">${fmt(v)}</span>`).join("")};
+const br=x=>x.toLocaleString("pt-BR",{maximumFractionDigits:2});
+
+barras("regioes",[["DECaLS",178508],["DES",96259],["Norte",96570]],178508,v=>v.toLocaleString("pt-BR"));
+
+barras("chi",[["Linear público",764,"b2"],["Linear",1353.5],["",1383.6,"b2"],["Quadrática",725.8],["",755.9,"b2"],["GAM",323.2],["",359.5,"b2"],["Rede",332.3],["",738.1,"b2"],["Boosting",20.7,"c"],["",674.6,"b2"],["Rede em grafo",1014.8,"b2"]],1400,v=>br(Math.round(v)));
+barras("cl80",[["Sem peso",2.19],["Linear",2.19],["Quadrática",2.19],["GAM",2.17],["",2.20,"b2"],["Rede",2.12],["",2.19,"b2"],["Boosting",2.01,"c"],["",2.20,"b2"]],2.3,v=>br(v));
+barras("nulo",[["ℓ 2–9",.205,"c"],["",.879,"b2"],["ℓ 10–19",.493,"c"],["",.999,"b2"],["ℓ 20–49",.773,"c"],["",1.007,"b2"],["ℓ 50–79",.864,"c"],["",1.001,"b2"],["ℓ 80–129",.931,"c"],["",1.0,"b2"]],1.05,v=>v.toFixed(3).replace(".",","));
+barras("custo",[["Projeção",.15],["Prior 16 mapas",.12],["Prior 3 mapas",.02],["Peso pixel",.64,"b2"],["Peso bloco 8",.59,"b2"]],.7,v=>"+"+br(v)+"%");
+
+$("tvies").innerHTML=[["Gaussiana",-1.6,-1.5,5.5],["Lognormal limpa",-4.3,-4.4,2.2],["Linear",29.4,.5,2.0],["Não linear",90.5,4.0,19.6],["Halo estelar",68.8,-9.3,8.5],["Degrau",20.4,-2.8,3.5],["Aditiva",-52.6,-63.1,-59.7]].map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(v=>`<td class="n" style="${Math.abs(v)>15?"color:var(--coral);font-weight:700":""}">${br(v)}</td>`).join("")}</tr>`).join("");
+
+$("lmet").innerHTML=[
+["0","Base",          "feito","Sem peso, e o peso linear público do DESI como referência externa."],
+["A","Linear e quadrática","feito","Mínimos quadrados ponderados nos 16 mapas. Rápida; a linear com projeção virou a referência."],
+["A′","GAM",          "feito","Splines por mapa com Poisson. A aposta do Codex; o mais estável nos dados reais."],
+["B","Boosting",      "feito","LightGBM com Poisson. Com dobras aleatórias vaza sinal: descartado nessa geometria."],
+["C","Rede (SYSNet)", "feito","MLP 20-20-20, Poisson, parada antecipada. Versão em lote na GPU com as 5 dobras juntas."],
+["D","Validação blocada","feito","Dobras por pixel, blocos (nside 4/8/16) e regiões; decisiva para o vazamento."],
+["E","Rede em grafo", "rodando","Convolução de Chebyshev nos vizinhos HEALPix (estilo DeepSphere), na GPU L4. Primeiro resultado atrás do GAM."],
+["F","Por exposição", "rodando","Deep Sets sobre as exposições de cada pixel. Antes: testar se os resumos das exposições ajudam (Codex 2)."],
+["G","Inferência conjunta","rodando","Linear: feita (projeção custa 0,15%). No nível do campo, com pureza e Poisson: desafio do Codex 4."],
+["H","Treino em simulações","rodando","Estimador que só vê o F verdadeiro de céus simulados: não tem como aprender δ real (Codex 5, depois A100)."],
+["I","Função de transferência","plan","Medir R_ℓ em céus e corrigir o espectro pelo que o método remove. Sai do lote do Colab."],
+["J","Destilação simbólica","cai","PySR para fórmula fechada de F. Cortado: uma fórmula simples pode copiar um peso enviesado."],
+["K","Cruzamento com lente do CMB","plan","Teste independente de sistemáticas; não repõe o sinal removido."],
+["L","Mudança de população","rodando","A composição da amostra muda com a profundidade? Isso nenhum peso conserta (Codex 2)."]
+].map(m=>`<div class="box"><h3><span>${m[0]} · ${m[1]}</span>${tag(m[2])}</h3><p>${m[3]}</p></div>`).join("");
+
+$("frentes").innerHTML=[
+["Colab: lote de céus","4 sessões (3 CPU com 8 núcleos e a L4)","160 céus × 3 famílias × 3 métodos × 2 geometrias. Mede potência removida, erro de F, χ² e o oráculo (corrigir pelo F verdadeiro) em cada céu. As tarefas caras (boosting com dobras aleatórias, 377 s cada) foram divididas entre as máquinas.","~1,5 h"],
+["Colab: GPU L4","rede em grafo e rede em lote","Rede em grafo nos dados reais (blocos feito, aleatórias rodando) e em 20 céus; depois a rede comum com as 5 dobras treinadas juntas.","em curso"],
+["Codex 2","exposições e população","Entradas extras a partir dos 6,4 milhões de CCDs (quantis de seeing e profundidade, visitas, exposições ruins) só no sul; e o teste de mudança de população com o catálogo de LRG.","rodada 3"],
+["Codex 4","campo contra a aditiva","Inferência conjunta no nível do campo: δ lognormal, F suave nos mapas e pureza p(s) com Poisson e HMC em JAX. Critérios: viés < 0,2σ inclusive na aditiva, cobertura 55–80%, custo < 20%.","desafio"],
+["Codex 5","treino em simulações (H)","Codificador do céu (Deep Sets) + cabeça por pixel, treinado em milhares de pares (δ, F aleatória). Teste: generalizar para as 5 famílias fora do prior. Nside 64 aqui; nside 256 na A100.","desafio"],
+["Claude","coordenação","Revisar cada relatório antes de aceitar, consolidar as tabelas, rodar o Colab e manter esta página.","contínuo"]
+].map(f=>`<div class="box"><h3 style="display:flex;justify-content:space-between;gap:8px"><span>${f[0]}</span><span class="tag rodando">${f[3]}</span></h3><p class="mut" style="margin:0 0 4px;font-size:14px">${f[1]}</p><p style="font-size:14.5px;margin:0">${f[2]}</p></div>`).join("");
+
+$("passos").innerHTML=[
+["rodando","Fechar o lote de 160 céus","Tabela de potência removida por escala e de erro de F para cada método e geometria, com barras de erro entre céus."],
+["plan","Função de transferência (I)","Com R_ℓ medido em céus, corrigir o espectro dos dados pelo que cada método remove, e propagar a incerteza."],
+["plan","Escala nativa na A100","Treino em simulações (H) em nside 256 quando o Codex 5 validar em nside 64; inferência no nível do campo (G) se o Codex 4 passar dos critérios."],
+["plan","Rede por exposição (F)","Só se o Codex 2 mostrar que os resumos das exposições trazem informação além dos mapas coadicionados."],
+["plan","Lote de 1.500 céus","Para fechar ℓ 2–9 com ±1 ponto percentual (o Codex 2 estimou ~156 céus para o contraste pareado; 1.500 para os critérios cosmológicos)."],
+["plan","Dados do Mateus","Com as respostas dele (survey, nside, mapas, exposições, bins de z, objetivo, mocks), adaptar o pipeline e rodar o mesmo protocolo."],
+["plan","Escrita","Nota metodológica: o vazamento pela validação cruzada, a projeção como referência e o que funcionar entre G e H."]
+].map((p,i)=>`<div class="passo"><i class="tag ${ST[p[0]][0]}" style="padding:0">${i+1}</i><div><h3>${p[1]} ${tag(p[0])}</h3><p style="margin:0">${p[2]}</p></div></div>`).join("");
+
+$("terros").innerHTML=[
+["Regiões norte/sul usavam a longitude galáctica como latitude","Codex 1","9.357 pixels com rótulo errado; nenhum resultado afetado (só as dobras por região)","Rotator em graus com lonlat=True; conferido com o Astropy"],
+["Peso linear público lido como densidade","Claude","χ² de 12.474 em vez de 764","A coluna é o peso 1/F; F = média/w"],
+["χ² comparado a 128 como se os bins fossem independentes","Codex 2","\"Abaixo do ruído\" não se sustenta sem a distribuição após o ajuste","Comparações só em céus simulados, com a mesma métrica"],
+["Normalizar ⟨F⟩ = 1 não conserva o total de galáxias","Codex 2","Razão 0,9998–1,0001; o fator cancela em δ e no ruído","Documentado; hashes de dados e dobras ao reutilizar F"],
+["Divisão por f_sky não desfaz o acoplamento de modos","Codex 2","Afeta valores absolutos de C_ℓ, não as razões pareadas","NaMaster no Colab para os espectros finais"],
+["Lançamento no Colab quebrado (aspas e pkill)","Claude","Duas relançadas perdidas","Trabalhador único em Python, idempotente"]
+].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("");
+
+const grade=(g,x0,bloco)=>{let s="";for(let i=0;i<10;i++)for(let j=0;j<10;j++){const t=bloco?((i<5&&j<5)||(i>=5&&j>=5&&i<8&&j<8)):((i*7+j*3)%5===0);s+=`<rect x="${x0+j*17}" y="${28+i*17}" width="15" height="15" rx="2" fill="${t?"var(--coral)":"var(--azul)"}"/>`}$(g).innerHTML=s};
+grade("gradeA",20,false);grade("gradeB",260,true);
+
+const nav=$("nav");
+nav.innerHTML=abas.map(([id,t])=>`<a href="#${id}">${t}</a>`).join("");
+const mostra=()=>{const h=location.hash.slice(1);const id=abas.some(a=>a[0]===h)?h:"panorama";
+ for(const [a] of abas)$(a).hidden=a!==id;
+ for(const l of nav.children)l.toggleAttribute("aria-current",l.getAttribute("href")==="#"+id);
+ $("main").scrollTop=0};
+addEventListener("hashchange",mostra);mostra();
+
+const tex=()=>{if(!window.katex)return;
+ document.querySelectorAll(".eq[data-tex]").forEach(e=>katex.render(e.dataset.tex,e,{displayMode:true,throwOnError:false}));
+ window.renderMathInElement&&renderMathInElement(document.getElementById("main"),{delimiters:[{left:"\\(",right:"\\)",display:false}],throwOnError:false})};
+if(document.readyState==="complete")tex();else addEventListener("load",tex);
+}
+</script>
+</body>
+</html>
