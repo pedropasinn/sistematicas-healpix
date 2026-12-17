@@ -5,10 +5,12 @@ import numpy as np
 
 
 def main():
+    import sys
     t = ler()
     geos = {a:geometria(t,a) for a in ("todos","sul")}
-    dados = []
-    for gauss in (False, True):
+    retomar = "--gauss" in sys.argv
+    dados = [pd.read_csv(OUT/"projecao.csv").query("familia!='gauss'")] if retomar else []
+    for gauss in ((True,) if retomar else (False, True)):
         fams = V.FAMILIAS[:1] if gauss else V.FAMILIAS[1:]
         chaves = [] if gauss else [("dados",-1)]
         ys = {a:[] if gauss else [r["n"]] for a,(_,r,_) in geos.items()}

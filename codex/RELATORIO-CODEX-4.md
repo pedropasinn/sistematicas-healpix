@@ -1,6 +1,8 @@
 # Rodada 4 · A variância distingue intrusos, mas a pureza ainda custa precisão
 
-**Resultado parcial.** A inferência de campo recuperou quase toda a potência perdida na aditiva. Em NSIDE 64, o deslocamento pareado de A caiu de −0,05880 para −0,00161 ± 0,00130. Em 128 ficou em −0,00202 ± 0,00176. **Nenhuma resolução passou nos três critérios congelados.** A largura do intervalo na aditiva cresceu 21,8% e 32,9%. Com a mesma tendência média, a variância conseguiu distinguir uma mudança de completude de uma mudança de população. Esse é o resultado que eu levaria adiante.
+**Resultado parcial.** A inferência de campo recuperou quase toda a potência perdida na aditiva. Em NSIDE 64, o controle que só remove a média verdadeira deu deslocamento pareado de −0,05880 em A. A inferência conjunta deu −0,00161 ± 0,00130. Em 128 o ajuste conjunto deu −0,00202 ± 0,00176. **Nenhuma resolução passou nos três critérios congelados.** A largura do intervalo na aditiva cresceu 21,8% e 32,9%.
+
+**A variância distingue as populações, mas a restrição sobre F pode produzir uma detecção falsa.** Num controle sem intrusos em que a completude seguia o mapa estelar, o modelo principal inferiu 2,01% de intrusos e deslocou A em +0,0434. Eu usaria a versão com resposta estelar nas duas populações e calibração independente da pureza antes de aplicar o método a dados reais.
 
 [Critérios por família](../saidas/c4/criterios.png) · [Teste de identificação](../saidas/c4/gemeos.png) · [Resumo numérico](../saidas/c4/resumo.csv) · [Ajustes por céu](../saidas/c4/ceus.csv)
 
@@ -59,6 +61,15 @@ Repeti a aditiva de 50 céus em 64 liberando G−1 em log F. Também alterei a m
 
 Ao liberar estrelas, o prior passa a influenciar a escolha entre amostra pura e contaminada. A alternativa quase contínua aproxima a média de 1, mas não satisfaz a largura. As cadeias curtas misturam pior nessa comparação. Os números das duas últimas linhas são exploratórios.
 
+**Teste de falso positivo no próprio HMC.** Apliquei os dois modelos ao gêmeo multiplicativo dos céus 0–7 em 64. A verdade tem p = 0. Mantive a massa de 50% em zero e usei duas cadeias com transporte conjunto, 512 estados retidos em cada. Os erros padrão abaixo são entre céus. A última coluna compara cada ajuste com o limpo sem mitigação no mesmo céu.
+
+| Resposta de F | p inferido | Probabilidade posterior média de p = 0 | ΔA pareado ± EP |
+|---|---:|---:|---:|
+| Sem estrelas | 2,010% ± 0,138 p.p. | 1,9% | +0,04340 ± 0,00290 |
+| Com estrelas | 0,077% ± 0,027 p.p. | 91,6% | +0,00067 ± 0,00080 |
+
+Nos 16 ajustes, o maior R̂ para a ou p foi 1,024. O erro do modelo restrito aparece mesmo com boa concordância entre as cadeias. Ao proibir que F responda ao mapa estelar, o ajuste atribui parte da tendência média aos intrusos e aumenta a amplitude para compensar a diluição que supõe existir. A liberdade extra protegeu contra esse erro no controle, ao custo da largura vista na aditiva. Este teste de oito pares é exploratório e fica fora do placar principal. [Resultados por céu](../saidas/c4/falsificacao.csv).
+
 **O que mudaria o resultado.** Eu priorizaria uma amostra rotulada independente distribuída em densidade estelar, poeira, profundidade e região. Com erro externo de 0,003 em p, uma atualização gaussiana da covariância posterior projeta razão de desvios padrão de 1,08 no restrito de 64, 1,09 no modelo livre com o mesmo prior e 1,13 no restrito de 128. Isso equivale a cerca de 3.234 rótulos aleatórios ideais para a fração global de 3%. Erros de classificação e estratificação exigiriam mais. Um erro sistemático de 0,0015 na pureza já desloca A em aproximadamente 0,003 se ela for fixada. É uma [projeção](../saidas/c4/calibracao.csv), sem garantia de cobertura. Mais bins de z ajudam se compartilharem a lei de intrusão e tiverem campos suficientemente independentes. Um cruzamento com traçador limpo ajuda se a amplitude, o viés relativo e a sobreposição em redshift forem calibrados. Do contrário, o cruzado também mede um produto com a pureza.
 
 ## 4. Precisão numérica e convergência
@@ -78,7 +89,7 @@ Repeti os primeiros oito céus aditivos em 64 e quatro em 128 com outra semente 
 
 Nos dois últimos testes, rodei duas cadeias novas por céu. Intercalei propostas de escala e de salto entre p = 0 e p > 0. Com z = g + Xβ, mantive (z + pG)/√a fixo ao passar para a′ = a exp(2h), usando h = p′−p no salto conjunto. A razão de Metropolis inclui o jacobiano exp((N+2)h) para N pixels. A concordância melhorou com o conjunto de mudanças, que inclui mais iterações. Ainda há diferenças relevantes, especialmente no modelo livre. No céu 5, as duas cadeias novas diferem em 0,0166 em A e 0,0070 em p. **Não estabeleci convergência por céu** e mantive os lotes originais na avaliação dos critérios. [Mistura](../saidas/c4/mistura.csv) · [Réplicas](../saidas/c4/replicas.csv).
 
-Testei o gradiente por diferenças finitas (erro relativo máximo de 6,2 × 10⁻⁷), a reversibilidade do integrador, a equivalência dos operadores JAX e C++, a massa da proposta em zero e a razão de transporte contra a densidade completa. Conferi IDs, finitude, faixa física e normalização dos mapas. Nos quatro primeiros céus aditivos de cada resolução, reduzir o passo de quadratura de 0,00025 para um quarto mudou média e limites do intervalo em menos de 0,000003. [Testes em 64](../saidas/c4/testes64.txt) · [128](../saidas/c4/testes128.txt) · [Validação](../saidas/c4/verificacao.log).
+Testei o gradiente por diferenças finitas (erro relativo máximo abaixo de 6,2 × 10⁻⁷), a reversibilidade do integrador, a equivalência dos operadores JAX e C++, a massa da proposta em zero e a razão de transporte contra a densidade completa. Conferi IDs, finitude, faixa física e normalização dos mapas. Nos quatro primeiros céus aditivos de cada resolução, reduzir o passo de quadratura de 0,00025 para um quarto mudou média e limites do intervalo em menos de 0,000003. [Testes em 64](../saidas/c4/testes64.txt) · [128](../saidas/c4/testes128.txt) · [Validação](../saidas/c4/verificacao.log).
 
 ## 5. Modelo e reprodução
 
