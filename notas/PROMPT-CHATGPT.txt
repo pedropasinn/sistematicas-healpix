@@ -1,0 +1,8 @@
+Estou ajudando um amigo físico a mitigar sistemáticas de imageamento em mapas HEALPix de um survey de galáxias. Duas IAs (Claude e Codex) já montaram um plano e começaram a executá-lo; o dossiê abaixo traz o contexto, o paper de referência, os métodos, as críticas de uma à outra e os dados públicos que usaremos para validar.
+
+Quero uma revisão crítica e independente, não uma concordância educada. Leia tudo e responda às 9 perguntas da seção 9, em português, em seções numeradas. Discorde sempre que tiver argumento, aponte erros de física ou de estatística e marque quando não tiver certeza de uma referência.
+
+Um resultado que chegou depois do dossiê, para você levar em conta: nos dados públicos de LRG do DESI (bin 1, nside 256, 16 mapas), um boosting com perda de Poisson validado em pixels aleatórios derrubou o χ² de densidade contra os mapas de 3.808 para 21 (128 bins, ou seja, abaixo do ruído) e reduziu em 8% o C_ℓ em ℓ = 80–130. Com dobras por blocos de céu de nside 8, o χ² ficou em 675 e o C_ℓ em ℓ = 80–130 não mudou. Ainda não testamos isso em mocks. Como você interpreta, e que teste decidiria?
+
+=== DOSSIÊ ===
+
