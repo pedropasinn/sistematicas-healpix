@@ -72,6 +72,16 @@ class Testes(unittest.TestCase):
         self.assertTrue((k.ks_grade <= k.ks+1e-12).all())
         self.assertTrue((k.p_holm_regiao >= k.p_bloco).all())
 
+    def test_pesos(self):
+        p = OUT/"populacao"
+        cols = ["dz", "delta_cl", "mistura", "ep_delta_cl"]
+        bruto = pd.read_csv(p/"impacto.csv").query(
+            "regiao=='sul' and calibracao=='com_sigma' and ell==100").set_index("mapa")
+        pes = pd.read_csv(p/"impacto_pesos.csv")
+        np.testing.assert_allclose(pes.query("modelo=='bruto'").set_index("mapa").loc[bruto.index, cols],
+                                   bruto[cols], atol=1e-12)
+        self.assertTrue((pes.mistura >= -1e-12).all())
+
     def test_nz(self):
         p = OUT/"populacao"
         d = pd.read_csv(p/"nz.csv")

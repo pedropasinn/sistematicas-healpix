@@ -1,5 +1,4 @@
 """Mudança da amostra Main LRG por região e condições de observação."""
-import os
 from c3_exposicoes import OUT
 
 import json

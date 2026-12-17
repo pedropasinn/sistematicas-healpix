@@ -19,7 +19,7 @@ def coletar(nomes, resolucoes):
 
 if __name__=='__main__':
     p = argparse.ArgumentParser()
-    p.add_argument('--nomes', nargs='+', default=['principal','variancia'])
+    p.add_argument('--nomes', nargs='+', default=['principal','variancia','sobreposicao'])
     p.add_argument('--ns', nargs='+', type=int, default=[64,128])
     p.add_argument('--prefixo', default='')
     args = p.parse_args()

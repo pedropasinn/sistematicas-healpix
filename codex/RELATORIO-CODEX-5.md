@@ -1,0 +1,30 @@
+# Rodada 5 · estimar a seleção só com simulações
+
+## Protocolo registrado antes do treino e das medições
+
+Leitura dos relatórios 2 e 1 concluída. O teste é de desenvolvimento condicionado aos mapas e à máscara conhecidos. As cinco receitas e os resultados anteriores já são públicos dentro do projeto. Nenhum ajuste, normalização de hiperparâmetros ou seleção de checkpoint usará os 50 céus 0–49. O candidato é o **prior largo**. O estreito é uma ablação. Os dois recebem contagens apenas no contexto de inferência, com parâmetros congelados. O alvo é a média da seleção em δ = 0, incluindo intrusos quando presentes. Treinar com o alvo correto não impede o contexto de responder a δ.
+
+1. NSIDE 64, mesmos pais parciais do Codex 2. Soma de contagens, média por área de F e dos 16 mapas. Média entre céus da raiz de ⟨(F̂/F−1)²⟩ por área, com F̂ de média unitária. Ganhar em pelo menos três das cinco famílias contra a projeção linear ponderada em toda a máscara. Mostrar também o linear de cinco dobras com blocos 8. A marginalização da rodada 2 estima A e não fornece diretamente um mapa de pesos.
+2. Repetir a tabela do Codex 2 nos dez nulos gaussianos originais e medir em todos os 50 limpos lognormais. Mesmo pseudoespectro, ruído subtraído, razão das médias, ℓ 2–9 e 80–129. Comparar a perturbação em módulo |1−auto corrigido/auto bruto| com a do bloco 8 em ambas as bandas. Reportar também literalmente a remoção com sinal 1−razão e o cruzado com δ. No piloto o bloco **acrescentou** potência na segunda banda. Igualar zero de perda ali não seria estritamente menor que uma perda negativa. Não premiar adição de potência.
+3. Para medir A em 64, usar a versão diagonal do momento fatorial da rodada 4. Somar [(n/F̂−e)²−n/F̂²] e dividir por Σ e² Var(δ_pai), e = n̄ f conhecido do simulador. A variância vem da covariância lognormal de todos os pares de filhos, sem ajustar a escala aos 50 céus. σ_ref é o desvio amostral entre seus limpos brutos. Exigir |média(Â)−1| < 0,2 σ_ref em cada uma das quatro não aditivas. Mostrar ainda o deslocamento pareado contra o limpo e o oráculo. Este é um estimador de amplitude de variância, diferente da verossimilhança em 32 da rodada 2.
+
+Reportar estimativas pontuais e erros entre céus, sem contar pixels ou famílias como repetições independentes. Distinguir passar pelo valor central de demonstrar equivalência. Incluir um teste extra de uma função ausente dos dois priors.
+
+## Construção do treino
+
+Banco em blocos retomáveis. Uso o espectro gaussiano e a máscara da rodada 1, com `mocks.campo_lognormal` nas sementes 10.000–11.535 para treino e 11.536–11.919 para calibrar a decisão de não corrigir um céu. Integro os campos nativos nos pais antes de injetar seleção e sortear Poisson localmente. Isso deixa uma diferença real em relação à validação, que injeta nos filhos. A densidade de desenho é fixa em 4,309508059 por pixel nativo cheio. O leitor zera as contagens observadas e descarta o peso publicado antes de construir a base.
+
+Escolhi um codificador de conjunto por momentos e uma mistura de estimadores lineares treinados com simulações. Ele permite medir explicitamente o que falta à base e controlar a resposta no nulo. Usarei um componente estreito de inclinações aleatórias e, no largo, esse mesmo componente e alternativas de ambiente, curvatura, mistura e intrusos. A probabilidade de corrigir um nulo será limitada pelo quantil empírico 99% do escore em simulações de calibração. Sem ajuste posterior nos céus de teste.
+
+## Estimador congelado
+
+A base Q tem 55 colunas independentes em 64. Com w = f/Σ f, vale Qᵀ diag(w) Q = I e Qᵀw = 0. Ela combina os 16 mapas, frações de DES e DECaLS, Gaia suavizado em 0,65°, 1,55° e 2,8°, e por banda g, r, z inclui quadrados, interações e quatro transições suaves. As transformações locais são feitas nos filhos, inclusive a saturação em 3,7 desvios. As regiões e a densidade Gaia são informação explícita adicional frente à referência.
+
+- O contexto c = Qᵀ(n/Σ n−w) é uma soma invariante à ordem. O alvo u = Qᵀ diag(w)(F−1) minimiza o erro quadrático por área no subespaço. Escolhi F em escala natural para que a leitura seja linear. O estimador também mede perda de ajuste por restringir a base.
+- Inclinações aleatórias em coordenadas ortogonais, ambiente com dois contrastes regionais e halos, três grupos de curvas, combinação geral e seleção fraca com 0,5–8,5% de intrusos proporcionais a Gaia elevada a uma potência aleatória. A tendência multiplicativa é limitada por tanh. Amplitude antes da saturação de 1,2 a 9%, ou 0,2 a 1,5% com intrusos. Nenhum β observado, largura de 1°, degrau Norte isolado ou receita exata da validação é sorteado. Há sobreposição de ingredientes e algumas verdades estão no espaço linear representável.
+- Em cada grupo k aprendo Sₖ = média(uuᵀ) e o risco de ruído dos contextos por simulação. N combina 40% de segundo momento no limpo, 40% dos resíduos c−u e 20% da identidade escalada pelo traço médio por coordenada no limpo. A cabeça Sₖ(Sₖ+N)⁻¹c minimiza o risco quadrático com esses momentos, ignorando covariância entre u e o resíduo. A aproximação gaussiana centrada dá o peso de cada grupo por evidência relativa a N, com probabilidades iguais. Só corrijo se o log da razão de mistura superar o máximo de zero e o quantil 99% calibrado. Reconstruo 1+Qû, imponho piso 0,1 e normalizo por área. Não estimo pureza.
+- A ablação usa apenas o primeiro grupo no treino e na mistura, mantendo Q. São duas seleções por grupo por campo. O número de campos independentes é o mesmo. Para isolar a falha fora da base, vou projetar uma ondulação em ascensão reta no complemento de Q e do monopolo e injetá-la com RMS de 5% nos pais, com Poisson pareado.
+
+## Treino concluído em CPU
+
+Interrompi após 256 campos e retomei do checkpoint até 1.536. Foram 21.504 combinações de campo e seleção para o largo, das quais 3.072 formam o treino do estreito. Nos 384 nulos separados de calibração, o limiar foi 0 no estreito e 0,22968 no largo, com 0 e 3 ativações, respectivamente. [Configuração e hashes](../saidas/c5/principal/ns64/config.json) · [Log](../saidas/c5/treino.log).
