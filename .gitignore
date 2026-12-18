@@ -4,3 +4,5 @@ dados/
 __pycache__/
 saidas/
 .venv/
+codex/*.log
+dados
