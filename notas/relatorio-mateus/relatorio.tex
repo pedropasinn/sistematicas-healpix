@@ -1,0 +1,198 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage[brazilian]{babel}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\definecolor{azul}{HTML}{1F4FD8}
+\usepackage[colorlinks=true,linkcolor=azul,urlcolor=azul,citecolor=azul]{hyperref}
+\setlist{itemsep=2pt,topsep=4pt}
+\newcommand{\cell}{C_\ell}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+
+\title{Mitigação de sistemáticas de imageamento em mapas HEALPix de contagem de galáxias\\[4pt]
+\large Relatório de um protótipo com as LRGs públicas do DESI}
+\author{Pedro\\[2pt]\small com Claude (Anthropic) e Codex (OpenAI) como agentes de cálculo}
+\date{17 de dezembro de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Este relatório resume um dia de trabalho exploratório sobre como corrigir a densidade de galáxias por sistemáticas de imageamento (profundidade, seeing, poeira, estrelas) sem apagar o sinal cosmológico nas grandes escalas. Por falta ainda dos dados do seu survey, todo o protótipo foi feito com a amostra pública de LRGs do DESI Legacy Imaging DR9 e com céus simulados. Comparamos nove abordagens, de regressões lineares a redes neurais treinadas só em simulações e uma inferência bayesiana no nível do campo. O resultado mais robusto é metodológico: \textbf{validar a correção com pixels sorteados ao acaso vaza informação} e faz métodos flexíveis apagarem até 80\% da potência em $\ell=2$--10. Há métodos que passam nos critérios que fixamos para a amplitude do espectro; ainda não há uma medida confiável de $f_{\rm NL}$. Antes de continuar, queríamos a sua leitura: se as perguntas aqui são as que importam para o seu caso.
+\end{abstract}
+
+\section*{O que achamos, em uma página}
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{O vazamento pela validação cruzada é o achado principal.} Com 16 mapas de sistemáticas, o vetor de mapas de um pixel praticamente identifica a sua posição no céu (79\% dos pixels são localizados a menos de 1° da posição real). Se as dobras de validação sorteiam pixels, o método “vê” os vizinhos do pixel de teste e aprende o próprio campo de densidade. Um boosting assim treinado deixa só \textbf{19\%} da potência em $\ell=2$--10 num céu sem nenhuma sistemática; com dobras em blocos de nside 8, deixa 88\%. A regra prática: dobras espacialmente contíguas, sempre.
+\item \textbf{A projeção linear de modos dentro da verossimilhança é a melhor referência.} Custa $+0{,}15\%$ na variância da amplitude e não desloca nada no céu limpo ($\hat A = 1{,}0005$ nos dados). Acrescentar os mapas de seeing P10 em $r$ e $z$ (18 mapas no total) reduz o viés de uma seleção pelo seeing de $+0{,}0128$ para $+0{,}0044$.
+\item \textbf{Contaminação aditiva (estrelas na amostra) exige outra ferramenta.} Remover a média por regressão subestima a amplitude em $\sim\!6\%$ (diluição $(1-p)^2$). Uma inferência conjunta do campo, da completude e da pureza, com HMC, separa as duas coisas pela variância. Ela só converge com intervalos de tamanho correto quando a pureza é calibrada por fora; com os 2,19 milhões de espectros do DESI, a fração estelar fica entre 0,14\% e 0,37\% por bin.
+\item \textbf{Uma rede treinada só em simulações, mais uma função de transferência, passa em nside 256.} Erra a completude de 1,7 a 3,4 vezes menos que a projeção linear nas seleções não lineares, e o deslocamento de $A$ fica em $\le 0{,}11\,\sigma$ a 95\%.
+\item \textbf{$f_{\rm NL}$ ainda não.} Os céus limpos estão calibrados (cobertura 58–74\%), mas uma forma de seleção que nenhuma base tinha visto produz viés de $+26$, e os dados reais têm um excesso em $\ell=2$--4 ligado ao seeing na região do DES que nenhuma simulação reproduz.
+\end{enumerate}
+
+\section{O problema e o modelo}
+
+Num pixel $i$, a contagem esperada é
+\begin{equation}
+\lambda_i = \bar n\, f_{{\rm pix},i}\,(1+\delta_i)\,F(\mathbf s_i),
+\end{equation}
+onde $\delta$ é o contraste de densidade, $f_{\rm pix}$ a fração observada do pixel, $\mathbf s_i$ o vetor de mapas de sistemáticas e $F$ a completude (seleção). A correção usual é pesar por $w=1/\hat F$, com $\hat F$ ajustada por regressão (perda de Poisson) das contagens nos mapas. O risco é a \emph{overcorrection}: a regressão aprende $F(\mathbf s)\,[1+\mathbb E(\delta\mid\mathbf s)]$, e qualquer correlação acidental entre $\delta$ e os mapas é removida junto. Em grandes escalas, onde há poucos modos e os mapas têm estrutura, isso apaga sinal.
+
+Duas famílias de contaminação foram tratadas: \textbf{multiplicativa} (seleção, $F\neq1$) e \textbf{aditiva} (intrusos sem clustering, fração $p$):
+\begin{equation}
+\lambda_i = \bar n f_{{\rm pix},i}\,\big[(1-p)(1+\delta_i)F(\mathbf s_i) + p\,G(\mathbf s_i)\big].
+\end{equation}
+
+\section{Dados e simulações}
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{Dados.} LRGs do DESI Legacy Imaging Surveys DR9 (o catálogo público usado na correlação cruzada com lentes do CMB), nside 256, $\sim$371 mil pixels em três regiões de imageamento: norte (BASS/MzLS), DECaLS e DES. Primeiro bin de redshift, salvo onde indicado; o trabalho de $f_{\rm NL}$ usa os quatro.
+\item \textbf{Mapas.} 16 mapas: EBV, densidade estelar, profundidades (galáxia e PSF em $g,r,z$, W1, W2) e tamanho de PSF em $g,r,z$. Depois, P10 do seeing em $r$ e $z$ por pixel, a partir das exposições.
+\item \textbf{Céus simulados.} Campos lognormais com o espectro do CAMB nas janelas de redshift reais, amostrados por Poisson na máscara real, com famílias de contaminação: \emph{limpo}, \emph{linear}, \emph{não linear}, \emph{não local} (dependência de vizinhança), \emph{degrau}, \emph{interação} (produtos poeira~$\times$~PSF), \emph{seeing} e \emph{aditiva} (3\% de intrusos). O lote principal tem 160 céus por família; outros testes usaram até 1.280.
+\item \textbf{Critérios congelados.} Para a amplitude $A$ do espectro: $|\text{viés}|<0{,}2\,\sigma_{\rm ref}$, cobertura do intervalo de 68\% entre 55\% e 80\%, e largura menor que $1{,}2\times$ a do céu limpo sem mitigação.
+\end{itemize}
+
+\section{Métodos comparados}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+Método & Ideia \\
+\midrule
+A. Linear & regressão de Poisson nos 16 mapas (equivale ao peso público do DESI) \\
+B. Quadrática & termos quadráticos e cruzados \\
+C. GAM & funções suaves aditivas por mapa \\
+D. Rede neural & MLP com perda de Poisson, as 5 dobras treinadas juntas na GPU \\
+E. Boosting & LightGBM com perda de Poisson \\
+Grafo & rede de Chebyshev sobre os vizinhos HEALPix \\
+Projeção de modos & os mapas entram como modos marginalizados na verossimilhança gaussiana dos $\cell$ \\
+G. Campo & HMC conjunto de $\delta$ (lognormal), $F$ suave e pureza $p$, em JAX \\
+H. Treino em simulações & rede com contexto (Deep Sets) que nunca vê o céu real; cross-fitting em 5 partes \\
+I. Transferência & mede em céus simulados quanto cada método remove por faixa de $\ell$ e corrige \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Resultado 1: o vazamento pela validação cruzada}
+
+Com dobras de pixels sorteados, 79\% dos pixels podem ser localizados a menos de 1° da posição verdadeira só pelos 16 valores de sistemáticas; com blocos de nside 8, 10\%. Num céu nulo em nside 256, o boosting validado em pixels remove 6,93\% da potência em $\ell=80$--129; em blocos, 0,005\%. A Figura~\ref{fig:lote} mostra o efeito nos 160 céus: o boosting com pixels aleatórios (linha tracejada vermelha) apaga a maior parte da potência grande-escala em qualquer família, \emph{inclusive no céu limpo}. Nenhum $\chi^2$ contra os mapas detecta isso: nos dados reais, o boosting em pixels tem o menor $\chi^2$ de todos (Tabela~\ref{tab:reais}).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{lote.pdf}
+\caption{Fração da potência que sobra após a correção, $\langle C_\ell^{\rm corr}\rangle/\langle C_\ell^{\rm limpo}\rangle$, em 160 céus simulados (boosting com pixels aleatórios: $\sim$82 céus). Tracejado: dobras de pixels aleatórios; contínuo: dobras em blocos de nside 8. Barras: erro padrão pareado.}
+\label{fig:lote}
+\end{figure}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{Fração da potência em $\ell=2$--10} & \multicolumn{2}{c}{$\chi^2$ nos dados reais}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Método & pixels & blocos 8 & pixels & blocos 8 \\
+\midrule
+Sem peso & --- & --- & \multicolumn{2}{c}{3.808} \\
+Linear & 0,867 & 0,905 & 1.353 & 1.384 \\
+Quadrática & 0,799 & 0,858 & 726 & 756 \\
+GAM & --- & --- & 323 & 360 \\
+Rede & --- & --- & 332 & 738 \\
+Boosting & \textbf{0,198} & 0,879 & \textbf{20,7} & 675 \\
+Grafo & --- & 0,99\textsuperscript{*} & 457 & 1.015 \\
+\bottomrule
+\end{tabular}
+\caption{Céu limpo simulado (esquerda) e $\chi^2$ das contagens corrigidas contra os mapas nos dados reais (direita). O $\chi^2$ baixo do boosting em pixels é sintoma do vazamento, não de qualidade. \textsuperscript{*}Só 2 céus.}
+\label{tab:reais}
+\end{table}
+
+Mesmo sem vazamento, todo método por pesos remove algo em $\ell<10$ (linear em blocos: 9,5\%; quadrática: 14\%). Isso motiva a função de transferência (I) e a projeção de modos.
+
+\section{Resultado 2: projeção de modos como referência}
+
+Marginalizar os mapas como modos na verossimilhança, $\mathbf C = \mathbf S(A) + \mathbf N + \mathbf X\boldsymbol\Lambda\mathbf X^\top$, não ajusta pesos pixel a pixel e por isso não tem o vazamento. Custa $+0{,}15\%$ na variância de $A$ e dá $\hat A=1{,}0005$ nos dados com 16 mapas. Uma seleção cega entre candidatos escolheu o P10 do seeing em $r$ e $z$, que responde por 88,6\% $[81{,}9;\,96{,}4]$ do ganho dos mapas extras. Com 18 mapas, o viés numa seleção injetada pelo seeing cai de $+0{,}0128$ para $+0{,}0044$, e o deslocamento nos dados é $\Delta\hat A=-0{,}0037$ (céu todo) e $-0{,}012$ (sul). Mais entradas significam mais perda de sinal; transferir os coeficientes entre regiões falha; a mudança de população entre regiões é desprezível ($\sim$0,5\% em $C_{100}$).
+
+\section{Resultado 3: intrusos e a inferência no nível do campo}
+
+Com 3\% de intrusos injetados, qualquer correção que só remova a média subestima $A$ em 5,9\%. O modelo de campo (G) ajusta $\delta$, $F$ e $p$ juntos: o que separa as populações é o segundo momento, $\mathbb E[(y-\mu)^2-n/e^2]\approx A\,V\,(\mu-pG)^2$. Ele recupera $p=2{,}94\%$ (injetado: 3\%) e leva o viés a $-0{,}16\%$, mas, com $p$ livre, $A$ e $p$ ficam degenerados. A solução foi calibrar a pureza por fora com os espectros do DESI DR1: 2,19 milhões de alvos com espectro, fração estelar de 0,14\% (bin 1) a 0,37\% (bin 4), crescendo fortemente com a densidade estelar.
+
+Cadeias longas (4 cadeias, 2.000 amostras retidas) foram rodadas numa A100:
+
+\begin{center}\small
+\begin{tabular}{llrrrr}
+\toprule
+nside & família & viés de $A$ & largura / limpa & cobertura & cadeias com $\hat R>1{,}01$ \\
+\midrule
+64 & aditiva, prior misto & $-0{,}37\,\sigma$ & 1,67 & 74\% & 23/50 \\
+64 & aditiva, pureza calibrada & $-0{,}26\,\sigma$ & \textbf{1,05} & 58\% & \textbf{0/50} \\
+128 & aditiva, prior misto & $-0{,}61\,\sigma$ & 1,70 & 69\% & 21/32 \\
+128 & aditiva, pureza calibrada & $-0{,}45\,\sigma$ & \textbf{1,08} & 53\% & \textbf{0/32} \\
+64 / 128 & limpa, pureza calibrada & $-0{,}20$ / $-0{,}29\,\sigma$ & 1,00 & 54 / 53\% & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Com a pureza calibrada, largura e convergência passam. Sobra um viés negativo comum a todas as famílias, inclusive a limpa, que vem da referência e não da contaminação. Em nside 256, $\hat A\approx0{,}964$ em todas as famílias: a aproximação de Vecchia para a precisão do campo, somada ao ruído, explica $\sim\!-2{,}7\%$. Uma versão com síntese harmônica exata está sendo testada agora (primeiros céus: $\hat A\approx0{,}984$). Nos dados reais, o bin 1 dá $A=1{,}058$ em nside 64 e $1{,}212$ em 128; essa diferença ainda não está explicada.
+
+\section{Resultado 4: rede treinada em simulações (H) mais transferência (I)}
+
+A rede de H nunca vê o céu real: aprende $F$ a partir de milhares de céus simulados com contexto (estatísticas resumidas do céu), em cross-fitting de cinco partes para que o céu corrigido não entre no contexto que o corrige. Em nside 64, depender do próprio céu custava $0{,}31\,\sigma$ em $A$, acima do orçamento. Em nside 256, na A100:
+
+\begin{center}\small
+\begin{tabular}{lrr}
+\toprule
+família & erro de $F$, H & erro de $F$, linear 16 \\
+\midrule
+linear & 1,29\% & 1,05\% \\
+não linear & \textbf{0,92\%} & 3,14\% \\
+não local & \textbf{0,73\%} & 1,26\% \\
+degrau & \textbf{0,65\%} & 1,38\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Com I, o maior deslocamento pareado de $A$ nas quatro famílias de seleção é $0{,}061\,\sigma$ (limite de 95\%: 0,111). O viés absoluto só é garantido até $0{,}45\,\sigma$. H não modela intrusos ($-4{,}7\,\sigma$ na aditiva). Para o espectro, a quadrática + I passa por pouco a 95\% em 1.280 céus extras (0,193 contra 0,2). Um detector de resíduos que expande a base quando encontra estrutura acha o par certo de mapas em 50/50 interações injetadas, mas a calibração de I depende de quais funções o detector consegue distinguir. \textbf{Calibrar o procedimento de seleção inteiro é o ponto fraco comum que resta.}
+
+\section{Resultado 5: $f_{\rm NL}$ de ponta a ponta}
+
+Com quatro bins e a dependência de escala do viés local injetada nos céus ($f_{\rm NL}\in\{-25,\dots,+50\}$):
+\begin{itemize}[leftmargin=*]
+\item A projeção de 18 mapas leva o viés de uma seleção pelo seeing de $+36$ para $+0{,}6$, mas a família não linear fica em $+17$.
+\item A cobertura no nulo subiu de 47\% para 67\% transformando as bandas de $\ell$ baixo e calibrando o corte nos próprios céus limpos; invertendo testes em seis valores de $f_{\rm NL}$, fica entre 58\% e 74\%.
+\item Uma base mista de 35 modos por bin reduz a não linear a $+0{,}34$ (custo de 6,9\% em $\sigma(f_{\rm NL})$), mas uma seleção inédita deixa viés de $+26$ com cobertura nula; projetar por região reduz para $+12$.
+\item Nos dados, o auto do bin 1 em $\ell=2$--4 está muito acima do esperado e depende dos mapas de seeing na região do DES. Projetar dois mapas a mais pode aumentar a potência numa banda, mas nenhum cenário simulado reproduz a amplitude observada.
+\end{itemize}
+\textbf{Conclusão: não há medida de $f_{\rm NL}$ aprovada.}
+
+\section{O que recomendaríamos hoje}
+
+\begin{enumerate}[leftmargin=*]
+\item Validação cruzada sempre em blocos contíguos (nside 8 ou regiões), e testar todo método em céus simulados com a \emph{mesma} implementação usada nos dados.
+\item Projeção de modos como referência para a amplitude; métodos por pesos só com função de transferência medida em simulações.
+\item Se houver suspeita de intrusos, inferência no nível do campo com pureza calibrada por espectros.
+\item Rede treinada em simulações + I como candidata para seleções não lineares, com a ressalva da calibração da seleção.
+\item Nenhuma conclusão em $\ell<10$ sem esse protocolo inteiro.
+\end{enumerate}
+
+\section{O que precisamos de você}
+
+Tudo acima foi feito com dados públicos como substituto. Para saber se vale continuar e em que direção:
+\begin{enumerate}[leftmargin=*]
+\item Qual é o survey, a resolução (nside) e a área? Os mapas de sistemáticas que você tem são os mesmos (profundidade, seeing, EBV, estrelas)?
+\item Você tem acesso às exposições individuais, ou só aos mapas coadicionados?
+\item Quais bins de redshift, e qual é o objetivo final: amplitude do espectro, $f_{\rm NL}$, correlação cruzada com outro traçador?
+\item Há mocks do survey (com a máscara e a seleção reais)? Quantos?
+\item Há espectroscopia de uma parte da amostra para medir a pureza?
+\item Este é o tipo de problema que vocês enfrentam, ou o gargalo está em outro lugar?
+\end{enumerate}
+
+\section*{Como foi feito e onde está}
+
+O trabalho foi feito em um dia, com agentes de IA (Claude, da Anthropic, coordenando; três sessões do Codex, da OpenAI, como pesquisadores em paralelo; Google Colab com CPU e uma A100). Cada rodada foi revisada antes de aceita, com critérios fixados antes de olhar os resultados, e todos os números acima vêm de relatórios reproduzíveis no repositório do projeto (14 rodadas, com scripts e sementes). Um diário de método interativo, com mais figuras e a lista de erros encontrados no caminho, está em \url{https://claude.ai/artifact/4vjShQBr3p6ynmv74Z8xDi}.
+
+\end{document}
