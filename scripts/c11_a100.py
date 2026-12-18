@@ -50,6 +50,49 @@ def novas(pasta):
     return pd.DataFrame(rows)
 
 
+def contrastes(x):
+    """Compara as mesmas sementes e prior em C8 e C11. Nenhuma exclusão por R-hat."""
+    rows=[]
+    for (ns,fam,prior,met,N),g in x[x.metodo!='c8'].groupby(['ns','fam','prior','metodo','retidos']):
+        b=x[(x.metodo=='c8')&(x.ns==ns)&(x.fam==fam)&(x.prior==prior)].set_index('i')
+        t=g.set_index('i').sort_index()
+        b=b.loc[t.index]
+        n=len(b)
+        completo=list(t.index)==list(range({64:50,128:32,256:4}[ns]))
+        idx=np.random.default_rng([ns,1105]).integers(n,size=(10000,n))
+        row=dict(ns=ns,fam=fam,prior=prior,metodo=met,retidos=N,n=n,completo=completo,
+                 antigo=b.A.mean(),novo=t.A.mean(),cobertura=t.cobre.mean(),largura=t.largura.mean(),
+                 bons_A=(t.rh_A<1.01).sum(),bons_p=(t.rh_p<1.01).sum(),
+                 bons_ambos=((t.rh_A<1.01)&(t.rh_p<1.01)).sum())
+        for param in ['A','p']:
+            gain=t['por_s_'+param]/b['por_s_'+param]
+            row['ganho_'+param]=gain.median()
+            row['antes_'+param]=b['por_s_'+param].median()
+            row['depois_'+param]=t['por_s_'+param].median()
+            row['pior_'+param]=t['rh_'+param].max()
+            row['delta_'+param]=(t[param]-b[param]).mean()
+            for k,v in [('ganho',np.median(gain.to_numpy()[idx],1)),
+                        ('delta',(t[param]-b[param]).to_numpy()[idx].mean(1))]:
+                row[k+'_'+param+'_lo'],row[k+'_'+param+'_hi']=np.quantile(v,[.025,.975])
+        rows.append(row)
+    head=['# Acompanhamento da A100 · Rodada 11','',
+          'Os resultados abaixo são calculados por `scripts/c11_a100.py` nos arquivos depositados. '
+          'Cada linha compara os mesmos IDs e o mesmo prior. As taxas são medianas do ESS central por segundo de amostragem retida. '
+          'A coluna conjunta exige R̂ < 1,01 em A e em p. A meta de 95% só pode ser avaliada com o lote completo de 64 ou 128. '
+          'Os 2.000 iniciais pertencem às mesmas cadeias de 4.000 quando as duas linhas aparecem.','',
+          '| NSIDE | Família | Prior | Método | Retidos | Céus | A C8 | A C11 | R̂ A e p | ESS/s A antes → depois | ESS/s p antes → depois |',
+          '|---:|---|---|---|---:|---:|---:|---:|---:|---:|---:|']
+    for r in rows:
+        head.append('| {ns} | {fam} | {prior} | {metodo} | {retidos} | {n} | {antigo:.5f} | {novo:.5f} | '
+                    '{bons_ambos}/{n} | {antes_A:.1f} → {depois_A:.1f} | {antes_p:.1f} → {depois_p:.1f} |'.format(**r))
+    if rows:
+        pd.DataFrame(rows).to_csv(out/'a100_pareado.csv',index=False)
+        head.extend(['','[Contrastes pareados e intervalos de bootstrap](a100_pareado.csv)'])
+    else:
+        head.extend(['','Aguardando os traços novos. Os 516 traços de C8 já estão no [resumo](a100_resumo.csv).'])
+    (out/'A100.md').write_text('\n'.join(head)+'\n')
+
+
 def main():
     x=longas()
     x.to_csv(out/'a100_c8.csv',index=False)
@@ -68,6 +111,7 @@ def main():
              bons_efetiva=(d.rh_efetiva<1.01).sum(),A=d.A.mean(),p=d.p.mean(),
              **{k:d[k].median() for k in ('bulk_A','bulk_p','por_s_A','por_s_p','por_s_efetiva','segundos')}))
     res=pd.DataFrame(rows)
+    contrastes(x)
     res.to_csv(out/'a100_resumo.csv',index=False)
     print(res[res.fam=='aditiva'].round(5).to_string(index=False))
 

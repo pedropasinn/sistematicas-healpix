@@ -1,0 +1,15 @@
+{
+  "versao": 1,
+  "f": [-25,-10,0,10,25,50],
+  "inicio": 1764000, "passo_seed": 1000, "cal": 160, "teste": 128,
+  "sementes": "inicio + indice crescente de f * 1000 + i; i=0..159 corte e transferencia; 160..287 validacao, nunca usados nos ajustes",
+  "treino": "C9 CAL 39000..39255 para media quadratica nas tres injecoes 0,+25,-25 e, junto de C12 120000..120255, cov fixa em zero com peso 0.2 entre bandas. C6 populacao como C12. NS32 sete bandas de 2 a 63, todos os 10 pares, A perfilada. Estimador de C12 na grade -120..120 passo 0.5. +50 testa extrapolacao.",
+  "mapas": ["bruto","p16","p18","prof","mista","r18","rmista"],
+  "bases": "C12 exatas, por bin. prof = 18 + d*d,d*z,z*z. Mista 35 fixa de naolinear12.modelos. r18 e rmista ajustam tambem monopolos locais nas tres campanhas por maioria de area a 64 e recombinam em 32 antes dos alms. Referencia de custo p18. Bruto limpo para corte de dispersao.",
+  "familias": ["limpo","original","distinta","interacao","inedita"],
+  "leis": "C9 original e C12 distinta/interacao sem mudanca. Inedita = 1 + [0.035,0.045,0.055,0.065] * padronizar_area(arctan(1.4*GALDEPTH_Z_pad*EBV_pad)), mapas padronizados sem truncamento a 256. Injetar antes de degradar.",
+  "neyman": "68% pontual. Escore perfilado Delta(-2logL) em cada no, limite de posto ceil(.68*(160+1)) nos limpos de corte por metodo, com empates incluidos. Inverter preservando desconexoes. Interpolacao linear do limite entre nos so descritiva, sem extrapolar. Cobertura comparada tambem a 1 e ao corte em zero.",
+  "decisao": "Primaria mista global, demais controles. Por metodo nas 30 celulas conjuntas: abs(vies)/sigma da celula <0.2, cobertura invertida 0.55 a 0.80 inclusiva, sigma <=1.2 * sigma do bruto limpo no mesmo f. Sem todos os passes, sem estimativa cosmologica. Abrir dados so apos veredito uma vez, reportar diagnostico da primaria, comparadores e adequacao nos 6 nos. Para adequacao exigir ao menos um no aceito com p empirico residual >=0.05 nos limpos e manter ressalva de ponto/interpolacao.",
+  "seeing": "Bin1 em todas as sementes. Respostas C6 suave e celulas nos pixels cobertos, 1 fora. Por campanha e banda 2-4,5-7, decompor 18-16 com ruido. Controlar sinal dos termos e frequencia de cruzado >=3.44e-5. T_limpo=media18_limpo/media16_limpo. T_selecao idem com 18 sob seeing no numerador. Estimar por f nos 160, testar nos 128 contra 16 limpo pareado por vies medio / sigma16 (<0.2 em modulo) e RMSE comparada ao sem correcao. T finita e positiva. Exigir tambem nao aumentar RMSE nas celulas DES para recomendar. Teste de troca suave/celulas. Nao aplicar correcao a posteriori na inferencia.",
+  "dados": "Nenhuma contagem observada antes da etapa final. Mapas de imagem e geometria fixos, taxas fiduciais de C9/C12 e leis de seeing ja salvas."
+}
