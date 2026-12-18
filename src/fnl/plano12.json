@@ -1,0 +1,11 @@
+{
+  "nside": 32, "projecao": "18 por bin", "f_teste": 0,
+  "media_C9": [39000,39255], "cov_extra": [120000,120255],
+  "limiar": [120256,120479], "validacao": [120480,120799],
+  "primario": "gaussiana original com covariancia fixa no nulo de 512 ceus. Limiar de razao de verossimilhanca por posto nos 224 limpos, sem ajustar o estimador pontual",
+  "controles": "C9 original, tamanho de covariancia, raiz cubica nos autos 2-7, com e sem dependencia em f, exclusao 2-7, exclusao de cruzados",
+  "mascara": "topo de 10% em area de EBV ou estrelas, cortes globais em 64, sem usar n",
+  "pares_C10": ["EBV x PSFSIZE_G","EBV x PSFSIZE_R","EBV x PSFSIZE_Z"],
+  "controles_quadraticos": "diagonais 16, pares C10 e extensao profundidade z x PSF z com quadrados",
+  "familias": "C9 original e variante de intensidade 0.7, 0.9, 1.1, 1.3 vezes log F por bin com modulação do peso relativo da interação e da profundidade"
+}
