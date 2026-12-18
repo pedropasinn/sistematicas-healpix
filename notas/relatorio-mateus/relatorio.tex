@@ -8,6 +8,9 @@
 \usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage{float}
 \definecolor{azul}{HTML}{1F4FD8}
 \usepackage[colorlinks=true,linkcolor=azul,urlcolor=azul,citecolor=azul]{hyperref}
 \setlist{itemsep=2pt,topsep=4pt}
@@ -36,6 +39,9 @@
 \item \textbf{$f_{\rm NL}$ ainda não.} Os céus limpos estão calibrados (cobertura 58–74\%), mas uma forma de seleção que nenhuma base tinha visto produz viés de $+26$, e os dados reais têm um excesso em $\ell=2$--4 ligado ao seeing na região do DES que nenhuma simulação reproduz.
 \end{enumerate}
 
+\input{fluxos}
+
+\clearpage
 \section{O problema e o modelo}
 
 Num pixel $i$, a contagem esperada é

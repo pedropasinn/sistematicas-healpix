@@ -1,0 +1,160 @@
+% Fluxogramas do relatório (TikZ)
+\definecolor{azulc}{HTML}{DDE6FB}
+\definecolor{coral}{HTML}{E0573F}
+\definecolor{coralc}{HTML}{FBE0DA}
+\definecolor{cinza}{HTML}{F3F3F3}
+\definecolor{tinta}{HTML}{1A1A1A}
+\definecolor{ambarc}{HTML}{FFF1CC}
+\definecolor{ambar}{HTML}{B7791F}
+\tikzset{
+  caixa/.style={draw=azul,fill=azulc,rounded corners=3pt,align=center,font=\footnotesize,inner sep=4pt,text=tinta},
+  dado/.style={draw=tinta!60,fill=cinza,rounded corners=3pt,align=center,font=\footnotesize,inner sep=4pt},
+  forte/.style={draw=azul,fill=azul,text=white,rounded corners=3pt,align=center,font=\footnotesize\bfseries,inner sep=4pt},
+  ruim/.style={draw=coral,fill=coralc,rounded corners=3pt,align=center,font=\footnotesize,inner sep=4pt},
+  meio/.style={draw=ambar,fill=ambarc,rounded corners=3pt,align=center,font=\footnotesize,inner sep=4pt},
+  seta/.style={-{Stealth[length=2.2mm]},thick,draw=tinta!70},
+  rot/.style={font=\scriptsize\itshape,text=tinta!70},
+}
+
+\section{O trabalho em fluxogramas}
+
+\subsection*{1. O pipeline: dos dados à decisão}
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[x=4.05cm,y=-1cm,every node/.append style={font=\scriptsize}]
+\node[dado,text width=3.5cm,minimum height=1.7cm] (d1) at (0,0) {\textbf{Contagens LRG}\\DESI DR9, nside 256\\371 mil pixels\\norte · DECaLS · DES};
+\node[dado,text width=3.5cm,minimum height=1.7cm] (d4) at (1,0) {\textbf{Teoria}\\CAMB, $n(z)$ reais\\viés $b=2$\\$f_{\rm NL}$ injetado};
+\node[dado,text width=3.5cm,minimum height=1.7cm] (d2) at (2,0) {\textbf{Mapas de sistemáticas}\\16: EBV, estrelas,\\profundidades, PSF\\+2: seeing P10 $r,z$};
+\node[dado,text width=3.5cm,minimum height=1.7cm] (d3) at (3,0) {\textbf{Espectros DESI DR1}\\2,19 milhões de alvos\\fração estelar\\por bin};
+\node[caixa,text width=6cm,minimum height=1.7cm] (ceus) at (0.5,2.7) {\textbf{Céus simulados}\\lognormais + Poisson\\na máscara real\\8 famílias · 160 a 1.280 céus};
+\node[caixa,text width=6cm,minimum height=1.7cm] (met) at (2.5,2.7) {\textbf{10 abordagens}\\pesos (A–E, grafo) · projeção\\campo (G) · simulações (H)\\transferência (I)};
+\node[caixa,text width=6cm,minimum height=1.5cm] (mt) at (0.5,5.2) {\textbf{Métricas por céu}\\potência que sobra $R_\ell$ · erro de $F$\\viés e cobertura de $A$ · $\chi^2$ · largura};
+\node[forte,text width=6cm,minimum height=1.5cm] (val) at (2.5,5.2) {Validação cruzada \textbf{em blocos}\\nside 8 ou por região};
+\node[forte,text width=14.2cm] (crit) at (1.5,7.2) {Critérios fixados antes: $|\text{viés}|<0{,}2\,\sigma$ · cobertura 55–80\% · largura $<1{,}2\times$};
+\node[caixa,text width=14.2cm] (dec) at (1.5,8.4) {\textbf{Decisão por método e por família}, e só então os dados reais};
+\draw[seta] (d1) -- (d1|-ceus.north); \draw[seta] (d4) -- (d4|-ceus.north);
+\draw[seta] (d2) -- (d2|-met.north); \draw[seta] (d3) -- (d3|-met.north);
+\draw[seta] (d2.south west) -- (ceus.north east);
+\draw[seta] (ceus) -- (met) node[midway,above,rot] {aplicar};
+\draw[seta] (met) -- (val);
+\draw[seta] (val) -- (mt) node[midway,above,rot] {medir};
+\draw[seta] (mt) -- (mt|-crit.north); \draw[seta] (val) -- (val|-crit.north);
+\draw[seta] (crit) -- (dec);
+\end{tikzpicture}
+\caption{Todo método foi aplicado da mesma forma em céus simulados (onde a resposta certa é conhecida) e só depois nos dados.}
+\end{figure}
+
+\subsection*{2. Por que dobras de pixels aleatórios vazam}
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[node distance=4mm and 6mm]
+\node[ruim,text width=3.4cm] (a1) {\textbf{Pixels sorteados}\\teste cercado de vizinhos de treino};
+\node[ruim,text width=3.4cm,right=of a1] (a2) {16 mapas identificam a posição:\\\textbf{79\%} a $<1^\circ$};
+\node[ruim,text width=3.4cm,right=of a2] (a3) {o método aprende o $\delta$ local, não a seleção};
+\node[ruim,text width=3.4cm,right=of a3] (a4) {boosting deixa \textbf{19\%} da potência em $\ell$ 2–10\\$\chi^2$ “ótimo”: 20,7};
+\node[caixa,text width=3.4cm,below=8mm of a1] (b1) {\textbf{Blocos nside 8}\\o bloco inteiro fica fora};
+\node[caixa,text width=3.4cm,right=of b1] (b2) {posição incerta:\\\textbf{10\%} a $<1^\circ$};
+\node[caixa,text width=3.4cm,right=of b2] (b3) {só a dependência nos mapas pode ser aprendida};
+\node[caixa,text width=3.4cm,right=of b3] (b4) {boosting deixa \textbf{88\%}\\$\chi^2$ honesto: 675};
+\foreach \i/\j in {a1/a2,a2/a3,a3/a4,b1/b2,b2/b3,b3/b4} \draw[seta] (\i) -- (\j);
+\end{tikzpicture}
+\caption{Mesma regressão, mesmo céu limpo; só muda como as dobras são sorteadas. Num céu nulo em nside 256, a remoção em $\ell=80$--129 vai de 6,93\% (pixels) para 0,005\% (blocos).}
+\end{figure}
+
+\clearpage
+\subsection*{3. As 14 rodadas, por frente de trabalho}
+
+Cada caixa é uma rodada: um pedido escrito, executado por um agente e revisado antes de aceito. Azul: passou nos critérios; amarelo: passou em parte; coral: não passou ou revelou um problema.
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[x=4.15cm,y=-2.05cm,every node/.style={text width=3.75cm,minimum height=1.55cm}]
+\node[forte,minimum height=0.6cm] at (0,0) {Projeção e $f_{\rm NL}$\\\scriptsize Codex 2};
+\node[forte,minimum height=0.6cm] at (1,0) {Campo e intrusos\\\scriptsize Codex 1 → 4};
+\node[forte,minimum height=0.6cm] at (2,0) {Treino em simulações\\\scriptsize Codex 5};
+\node[forte,minimum height=0.6cm] at (3,0) {Lotes e GPU\\\scriptsize Claude + Colab};
+
+\node[ruim] (c2) at (0,1) {\textbf{R2} Vazamento confirmado: 6,93\% vs 0,005\%. Projeção custa só +0,15\%};
+\node[meio] (c3) at (0,2) {\textbf{R3} Seeing P10 explica 87\% do ganho; mais mapas, mais perda; população desprezível};
+\node[caixa] (c6) at (0,3) {\textbf{R6} Seleção cega: P10 $r,z$. Projeção 18: viés de seeing $+0{,}013\to+0{,}004$};
+\node[ruim] (c9) at (0,4) {\textbf{R9} $f_{\rm NL}$ ponta a ponta: seeing $+36\to+0{,}6$, mas não linear $+17$; cobertura 47\%};
+\node[meio] (c12) at (0,5) {\textbf{R12} Cobertura 67\%; base mista: não linear $+0{,}34$; excesso no DES};
+\node[ruim] (c14) at (0,6) {\textbf{R14} Inversão: 58–74\% nos limpos; seleção inédita $+26$. Sem $f_{\rm NL}$};
+
+\node[caixa] (c1) at (1,1) {\textbf{R1} Céus, dobras, exposições; corrige a latitude das regiões};
+\node[meio] (c4) at (1,2) {\textbf{R4} Campo G: aditiva $-5{,}9\%\to-0{,}16\%$; $p=2{,}94\%$; intervalo largo};
+\node[meio] (c8) at (1,3) {\textbf{R8} Pureza pelo DESI: 0,14–0,37\%; largura 1,06 nos céus};
+\node[caixa] (a1) at (1,4) {\textbf{A100} Cadeias longas: pureza calibrada $\to$ largura 1,05, 0 cadeias sem convergir};
+\node[meio] (c11) at (1,5) {\textbf{R11} Nside 256: Vecchia explica $-2{,}7\%$; síntese harmônica exata};
+
+\node[meio] (c5) at (2,1) {\textbf{R5} H erra menos $F$ em 4/5, mas o contexto custa $0{,}31\,\sigma$};
+\node[caixa] (c7) at (2,2) {\textbf{R7} Cross-fitting + I: desvio máx. $0{,}199\to0{,}047\,\sigma$};
+\node[meio] (c10) at (2,3) {\textbf{R10} I nos pesos: só quadrática + I passa nos centrais; detector 50/50};
+\node[caixa] (a2) at (2,4) {\textbf{A100} H + I em nside 256: deslocamento $\le0{,}11\,\sigma$ a 95\%};
+\node[meio] (c13) at (2,5) {\textbf{R13} Quadrática + I: 0,193 a 95\%; calibrar a seleção é o gargalo};
+
+\node[dado] (l1) at (3,1) {7 métodos nos dados reais; $\chi^2$ e potência removida};
+\node[dado] (l2) at (3,2) {\textbf{Lote}: 2.738 corridas, 160 céus × 3 famílias × métodos × dobras};
+\node[dado] (l3) at (3,3) {Rede em grafo e rede em lote na L4};
+\node[dado] (l4) at (3,4) {A100: 516 cadeias do campo; treino de H com 1.920 campos};
+\node[dado] (l5) at (3,5) {CPU: 1.280 céus (R13) e 432 céus (R14) em minutos};
+\node[dado] (l6) at (3,6) {Diário de método e este relatório};
+
+\foreach \i/\j in {c2/c3,c3/c6,c6/c9,c9/c12,c12/c14,c1/c4,c4/c8,c8/a1,a1/c11,c5/c7,c7/c10,c10/a2,a2/c13,l1/l2,l2/l3,l3/l4,l4/l5,l5/l6} \draw[seta] (\i) -- (\j);
+\end{tikzpicture}
+\caption{Ordem aproximada de cima para baixo. As frentes se alimentaram: o lote de céus virou a calibração de I; a pureza do DESI virou o prior das cadeias na A100; os 18 mapas entraram no campo.}
+\end{figure}
+
+\clearpage
+\subsection*{4. Qual ferramenta para qual contaminação}
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[node distance=7mm and 5mm]
+\node[forte,text width=12cm] (sempre) {Sempre: dobras em blocos, céus simulados com a mesma implementação, critérios fixados antes};
+\node[caixa,text width=4cm,below=8mm of sempre] (q) {\textbf{Que tipo de contaminação?}};
+\node[caixa,text width=3.3cm,below left=10mm and 12mm of q] (m1) {\textbf{Seleção suave}\\(multiplicativa, quase linear)};
+\node[caixa,text width=3.3cm,below=10mm of q] (m2) {\textbf{Seleção não linear}\\(interações, degraus, vizinhança)};
+\node[caixa,text width=3.3cm,below right=10mm and 12mm of q] (m3) {\textbf{Intrusos}\\(estrelas: aditiva, sem clustering)};
+\node[forte,text width=3.3cm,below=8mm of m1] (r1) {Projeção de modos\\16 ou 18 mapas};
+\node[forte,text width=3.3cm,below=8mm of m2] (r2) {H + I (amplitude)\\quadrática + I (espectro)};
+\node[forte,text width=3.3cm,below=8mm of m3] (r3) {Campo G\\com pureza calibrada};
+\node[caixa,text width=3.3cm,below=5mm of r1] (s1) {custo +0,15\% em $\sigma_A$\\$\hat A=1{,}0005$ nos dados};
+\node[caixa,text width=3.3cm,below=5mm of r2] (s2) {deslocamento $\le0{,}11\,\sigma$\\espectro 0,193 a 95\%};
+\node[caixa,text width=3.3cm,below=5mm of r3] (s3) {largura 1,05; converge\\viés comum $-0{,}2\,\sigma$};
+\node[meio,text width=3.3cm,below=5mm of s1] (p1) {limite: perde sinal com muitos mapas};
+\node[meio,text width=3.3cm,below=5mm of s2] (p2) {limite: calibrar a seleção inteira};
+\node[meio,text width=3.3cm,below=5mm of s3] (p3) {limite: nside 256 em teste};
+\node[ruim,text width=12cm,below=8mm of p2] (fnl) {\textbf{Para $f_{\rm NL}$: nenhuma combinação aprovada ainda} (seleção inédita deixa $+26$; excesso em $\ell$ 2–4 no DES sem explicação)};
+\draw[seta] (sempre) -- (q);
+\draw[seta] (q) -- (m1); \draw[seta] (q) -- (m2); \draw[seta] (q) -- (m3);
+\foreach \i/\j in {m1/r1,m2/r2,m3/r3,r1/s1,r2/s2,r3/s3,s1/p1,s2/p2,s3/p3} \draw[seta] (\i) -- (\j);
+\draw[seta] (p1) |- (fnl); \draw[seta] (p2) -- (fnl); \draw[seta] (p3) |- (fnl);
+\end{tikzpicture}
+\caption{A recomendação de hoje, com o resultado que a sustenta (azul claro) e o que ainda limita cada caminho (amarelo).}
+\end{figure}
+
+\subsection*{5. Como o trabalho foi organizado}
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[node distance=8mm and 8mm]
+\node[dado,text width=3cm] (p) {\textbf{Pedro}\\objetivo, decisões, revisão};
+\node[forte,text width=4.2cm,right=of p] (c) {\textbf{Claude}\\escreve os pedidos, revisa cada relatório, consolida, roda o Colab};
+\node[caixa,text width=3.2cm,above right=2mm and 12mm of c] (x2) {\textbf{Codex 2}\\revisão crítica, projeção, $f_{\rm NL}$};
+\node[caixa,text width=3.2cm,right=12mm of c] (x4) {\textbf{Codex 4}\\campo e pureza};
+\node[caixa,text width=3.2cm,below right=2mm and 12mm of c] (x5) {\textbf{Codex 5}\\treino em simulações e I};
+\node[dado,text width=4.2cm,below=14mm of c] (col) {\textbf{Google Colab}\\CPU para lotes de céus\\A100 para HMC e treino};
+\node[dado,text width=3cm,below=14mm of p] (out) {\textbf{Saídas}\\relatórios, diário,\\este documento};
+\draw[seta] (p) -- (c);
+\draw[{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]},thick,draw=tinta!70] (c) -- (x2.west);
+\draw[{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]},thick,draw=tinta!70] (c) -- (x4);
+\draw[{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]},thick,draw=tinta!70] (c) -- (x5.west);
+\draw[seta] (c) -- (col);
+\draw[seta,dashed] (x5.south) |- node[rot,near start,right] {pede céus} (col.east);
+\draw[seta] (c) -- (out);
+\end{tikzpicture}
+\caption{Setas duplas: pedido escrito e relatório de volta. Três sessões do Codex trabalharam em paralelo, cada uma com o seu histórico. Nenhum resultado foi aceito sem revisão; os erros encontrados no caminho estão listados no diário.}
+\end{figure}
