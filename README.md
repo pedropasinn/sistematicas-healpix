@@ -27,6 +27,6 @@ Os mapas vêm de <https://data.desi.lbl.gov/public/papers/c3/lrg_xcorr_2023/v1/>
 
 ## Saídas
 
-`saidas/` é ignorada pelo git, mas as tabelas, logs e figuras citados nos relatórios (cerca de 20 MB) foram incluídos para que os links funcionem no GitHub. Ficaram de fora os pacotes do Colab (`*.zip`), as cadeias e caches em `*.npz` e as tabelas grandes (`saidas/c9/estimativas.csv`, `saidas/c13/ceus.csv`, `saidas/c12/ajustes.csv.gz`, `saidas/c14/*.csv.gz`), cerca de 800 MB no total; esses se regeneram pelos scripts de cada rodada.
+`saidas/` é ignorada pelo git, mas as tabelas, logs e figuras citados nos relatórios (cerca de 20 MB) foram incluídos para que os links funcionem no GitHub. Ficaram de fora os pacotes do Colab (`*.zip`), as cadeias e caches em `*.npz` e as tabelas grandes (`saidas/c9/estimativas.csv`, `saidas/c13/ceus.csv`, `saidas/c12/ajustes.csv.gz`, `saidas/c14/*.csv.gz`), cerca de 820 MB no total. Eles estão nesta pasta do Google Drive, com a mesma estrutura de `saidas/`: <https://drive.google.com/drive/folders/11G_0AgkAix2DFvRo65DJifoHUksm6mB2>. Baixe a pasta e copie o conteúdo para a raiz do repositório; também se regeneram pelos scripts de cada rodada.
 
 Feito com agentes de IA (Claude, da Anthropic, coordenando; Codex, da OpenAI) e Google Colab, em 17/12/2026.
