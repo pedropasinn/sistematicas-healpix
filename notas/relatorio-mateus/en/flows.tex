@@ -1,0 +1,163 @@
+% Report flowcharts (TikZ), English version
+\definecolor{azulc}{HTML}{DDE6FB}
+\definecolor{coral}{HTML}{E0573F}
+\definecolor{coralc}{HTML}{FBE0DA}
+\definecolor{cinza}{HTML}{F3F3F3}
+\definecolor{tinta}{HTML}{1A1A1A}
+\definecolor{ambarc}{HTML}{FFF1CC}
+\definecolor{ambar}{HTML}{B7791F}
+\tikzset{
+  caixa/.style={draw=azul,fill=azulc,rounded corners=3pt,align=center,font=\footnotesize,inner sep=4pt,text=tinta},
+  dado/.style={draw=tinta!60,fill=cinza,rounded corners=3pt,align=center,font=\footnotesize,inner sep=4pt},
+  forte/.style={draw=azul,fill=azul,text=white,rounded corners=3pt,align=center,font=\footnotesize\bfseries,inner sep=4pt},
+  ruim/.style={draw=coral,fill=coralc,rounded corners=3pt,align=center,font=\footnotesize,inner sep=4pt},
+  meio/.style={draw=ambar,fill=ambarc,rounded corners=3pt,align=center,font=\footnotesize,inner sep=4pt},
+  seta/.style={-{Stealth[length=2.2mm]},thick,draw=tinta!70},
+  rot/.style={font=\scriptsize\itshape,text=tinta!70},
+}
+
+\section{The work as flowcharts}
+% avoid hyphenation inside the narrow flowchart boxes
+\hyphenpenalty=10000 \exhyphenpenalty=50
+
+\subsection*{1. The pipeline: from data to decision}
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[x=4.05cm,y=-1cm,every node/.append style={font=\scriptsize}]
+\node[dado,text width=3.5cm,minimum height=1.7cm] (d1) at (0,0) {\textbf{LRG counts}\\DESI DR9, nside 256\\371k pixels\\North, DECaLS, DES};
+\node[dado,text width=3.5cm,minimum height=1.7cm] (d4) at (1,0) {\textbf{Theory}\\CAMB, real $n(z)$\\bias $b=2$\\injected $f_{\rm NL}$};
+\node[dado,text width=3.5cm,minimum height=1.7cm] (d2) at (2,0) {\textbf{Systematics maps}\\16: EBV, stars,\\depths, PSF\\+2: seeing P10 $r,z$};
+\node[dado,text width=3.5cm,minimum height=1.7cm] (d3) at (3,0) {\textbf{DESI DR1 spectra}\\2.19 million targets\\stellar fraction\\per bin};
+\node[caixa,text width=6cm,minimum height=1.7cm] (ceus) at (0.5,2.7) {\textbf{Simulated skies}\\lognormal + Poisson\\on the real mask\\8 families · 160 to 1,280 skies};
+\node[caixa,text width=6cm,minimum height=1.7cm] (met) at (2.5,2.7) {\textbf{10 approaches}\\weights (A–E, graph) · projection\\field (G) · simulations (H)\\transfer (I)};
+\node[caixa,text width=6cm,minimum height=1.5cm] (mt) at (0.5,5.2) {\textbf{Per-sky metrics}\\remaining power $R_\ell$ · error in $F$\\bias and coverage of $A$ · $\chi^2$ · width};
+\node[forte,text width=6cm,minimum height=1.5cm] (val) at (2.5,5.2) {Cross-validation \textbf{on blocks}\\nside 8 or by region};
+\node[forte,text width=14.2cm] (crit) at (1.5,7.2) {Criteria fixed in advance: $|\text{bias}|<0.2\,\sigma$ · coverage 55–80\% · width $<1.2\times$};
+\node[caixa,text width=14.2cm] (dec) at (1.5,8.4) {\textbf{Decision per method and per family}, and only then the real data};
+\draw[seta] (d1) -- (d1|-ceus.north); \draw[seta] (d4) -- (d4|-ceus.north);
+\draw[seta] (d2) -- (d2|-met.north); \draw[seta] (d3) -- (d3|-met.north);
+\draw[seta] (d2.south west) -- (ceus.north east);
+\draw[seta] (ceus) -- (met) node[midway,above,rot] {apply};
+\draw[seta] (met) -- (val);
+\draw[seta] (val) -- (mt) node[midway,above,rot] {measure};
+\draw[seta] (mt) -- (mt|-crit.north); \draw[seta] (val) -- (val|-crit.north);
+\draw[seta] (crit) -- (dec);
+\end{tikzpicture}
+\caption{Every method was applied in the same way to simulated skies (where the right answer is known) and only afterwards to the data.}
+\end{figure}
+
+\subsection*{2. Why random-pixel folds leak}
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[node distance=4mm and 6mm]
+\node[ruim,text width=3.3cm] (a1) {\textbf{Randomly drawn pixels}\\test pixel surrounded by training neighbours};
+\node[ruim,text width=3.3cm,right=of a1] (a2) {16 maps identify the position:\\\textbf{79\%} within $1^\circ$};
+\node[ruim,text width=3.3cm,right=of a2] (a3) {the method learns the local $\delta$, not the selection};
+\node[ruim,text width=3.3cm,right=of a3] (a4) {boosting keeps \textbf{19\%} of the power at $\ell$ 2–10\\``excellent'' $\chi^2$: 20.7};
+\node[caixa,text width=3.3cm,below=8mm of a1] (b1) {\textbf{nside-8 blocks}\\the whole block is held out};
+\node[caixa,text width=3.3cm,right=of b1] (b2) {position uncertain:\\\textbf{10\%} within $1^\circ$};
+\node[caixa,text width=3.3cm,right=of b2] (b3) {only the dependence on the maps can be learned};
+\node[caixa,text width=3.3cm,right=of b3] (b4) {boosting keeps \textbf{88\%}\\honest $\chi^2$: 675};
+\foreach \i/\j in {a1/a2,a2/a3,a3/a4,b1/b2,b2/b3,b3/b4} \draw[seta] (\i) -- (\j);
+\end{tikzpicture}
+\caption{Same regression, same clean sky; only the way the folds are drawn changes. On a null sky at nside 256, the removal at $\ell=80$--129 goes from 6.93\% (pixels) to 0.005\% (blocks).}
+\end{figure}
+
+\clearpage
+\subsection*{3. The 14 rounds, by line of work}
+
+Each box is a round: a written request, carried out by an agent and reviewed before being accepted. Blue: passed the criteria; yellow: partially passed; coral: failed or exposed a problem.
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[x=4.1cm,y=-2.05cm,every node/.style={text width=3.7cm,minimum height=1.55cm}]
+\node[forte,minimum height=0.6cm] at (0,0) {Projection and $f_{\rm NL}$\\\scriptsize Codex 2};
+\node[forte,minimum height=0.6cm] at (1,0) {Field and interlopers\\\scriptsize Codex 1 → 4};
+\node[forte,minimum height=0.6cm] at (2,0) {Simulation training\\\scriptsize Codex 5};
+\node[forte,minimum height=0.6cm] at (3,0) {Batches and GPU\\\scriptsize Claude + Colab};
+
+\node[ruim] (c2) at (0,1) {\textbf{R2} Leakage confirmed: 6.93\% vs 0.005\%. Projection costs only +0.15\%};
+\node[meio] (c3) at (0,2) {\textbf{R3} Seeing P10 explains 89\% of the gain; more maps, more loss; population negligible};
+\node[caixa] (c6) at (0,3) {\textbf{R6} Blind selection: P10 $r,z$. Projection 18: seeing bias $+0.013\to+0.004$};
+\node[ruim] (c9) at (0,4) {\textbf{R9} End-to-end $f_{\rm NL}$: seeing $+36\to+0.6$, but non-linear $+17$; coverage 47\%};
+\node[meio] (c12) at (0,5) {\textbf{R12} Coverage 67\%; mixed basis: non-linear $+0.34$; excess in DES};
+\node[ruim] (c14) at (0,6) {\textbf{R14} Inversion: 58–74\% on clean skies; unseen selection $+26$. No $f_{\rm NL}$};
+
+\node[caixa] (c1) at (1,1) {\textbf{R1} Skies, folds, exposures; fixes the latitude of the regions};
+\node[meio] (c4) at (1,2) {\textbf{R4} Field G: additive $-5.9\%\to-0.16\%$; $p=2.94\%$; wide interval};
+\node[meio] (c8) at (1,3) {\textbf{R8} Purity from DESI: 0.14–0.37\%; width 1.06 on the skies};
+\node[caixa] (a1) at (1,4) {\textbf{A100} Long chains: calibrated purity $\to$ width 1.05, 0 unconverged chains};
+\node[caixa] (c11) at (1,5) {\textbf{R11} 256: exact harmonic synthesis takes $\hat A$ from 0.964 to 0.993–0.997};
+
+\node[meio] (c5) at (2,1) {\textbf{R5} H has lower $F$ error in 4/5, but the context costs $0.31\,\sigma$};
+\node[caixa] (c7) at (2,2) {\textbf{R7} Cross-fitting + I: max.\ deviation $0.199\to0.047\,\sigma$};
+\node[meio] (c10) at (2,3) {\textbf{R10} I on the weights: only quadratic + I passes on the central ones; detector 50/50};
+\node[caixa] (a2) at (2,4) {\textbf{A100} H + I at nside 256: shift $\le0.11\,\sigma$ at 95\%};
+\node[meio] (c13) at (2,5) {\textbf{R13} Quadratic + I: 0.193 at 95\%; calibrating the selection is the bottleneck};
+
+\node[dado] (l1) at (3,1) {7 methods on the real data; $\chi^2$ and power removed};
+\node[dado] (l2) at (3,2) {\textbf{Batch}: 2,738 runs, 160 skies × 3 families × methods × folds};
+\node[dado] (l3) at (3,3) {Graph network and batched network on the L4};
+\node[dado] (l4) at (3,4) {A100: 516 field chains; training H on 1,920 fields};
+\node[dado] (l5) at (3,5) {CPU: 1,280 skies (R13) and 432 skies (R14) in minutes};
+\node[dado] (l6) at (3,6) {Method log and this report};
+
+\foreach \i/\j in {c2/c3,c3/c6,c6/c9,c9/c12,c12/c14,c1/c4,c4/c8,c8/a1,a1/c11,c5/c7,c7/c10,c10/a2,a2/c13,l1/l2,l2/l3,l3/l4,l4/l5,l5/l6} \draw[seta] (\i) -- (\j);
+\end{tikzpicture}
+\caption{Roughly chronological from top to bottom. The lines of work fed into each other: the batch of skies became the calibration of I; the DESI purity became the prior for the A100 chains; the 18 maps went into the field model.}
+\end{figure}
+
+\clearpage
+\subsection*{4. Which tool for which contamination}
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[node distance=7mm and 5mm]
+\node[forte,text width=12cm] (sempre) {Always: block folds, simulated skies with the same implementation, criteria fixed in advance};
+\node[caixa,text width=4cm,below=8mm of sempre] (q) {\textbf{What kind of contamination?}};
+\node[caixa,text width=3.3cm,below left=10mm and 12mm of q] (m1) {\textbf{Smooth selection}\\(multiplicative, nearly linear)};
+\node[caixa,text width=3.3cm,below=10mm of q] (m2) {\textbf{Non-linear selection}\\(interactions, steps, neighbourhood)};
+\node[caixa,text width=3.3cm,below right=10mm and 12mm of q] (m3) {\textbf{Interlopers}\\(stars: additive, unclustered)};
+\node[forte,text width=3.3cm,below=8mm of m1] (r1) {Mode projection\\16 or 18 maps};
+\node[forte,text width=3.3cm,below=8mm of m2] (r2) {H + I (amplitude)\\quadratic + I (spectrum)};
+\node[forte,text width=3.3cm,below=8mm of m3] (r3) {Field G\\with calibrated purity};
+\node[caixa,text width=3.3cm,below=5mm of r1] (s1) {cost +0.15\% in $\sigma_A$\\$\hat A=1.0005$ on the data};
+\node[caixa,text width=3.3cm,below=5mm of r2] (s2) {shift $\le0.11\,\sigma$\\spectrum 0.193 at 95\%};
+\node[caixa,text width=3.3cm,below=5mm of r3] (s3) {width 1.05; converges\\common bias $-0.2\,\sigma$};
+\node[meio,text width=3.3cm,below=5mm of s1] (p1) {limit: loses signal with many maps};
+\node[meio,text width=3.3cm,below=5mm of s2] (p2) {limit: calibrating the whole selection};
+\node[meio,text width=3.3cm,below=5mm of s3] (p3) {limit: 256 tested on only 4 skies per family};
+\node[ruim,text width=12cm,below=8mm of p2] (fnl) {\textbf{For $f_{\rm NL}$: no approved combination yet} (unseen selection leaves $+26$; unexplained excess at $\ell$ 2–4 in DES)};
+\draw[seta] (sempre) -- (q);
+\draw[seta] (q) -- (m1); \draw[seta] (q) -- (m2); \draw[seta] (q) -- (m3);
+\foreach \i/\j in {m1/r1,m2/r2,m3/r3,r1/s1,r2/s2,r3/s3,s1/p1,s2/p2,s3/p3} \draw[seta] (\i) -- (\j);
+\draw[seta] (p1) |- (fnl); \draw[seta] (p2) -- (fnl); \draw[seta] (p3) |- (fnl);
+\end{tikzpicture}
+\caption{Today's recommendation, with the result that supports it (light blue) and what still limits each path (yellow).}
+\end{figure}
+
+\subsection*{5. How the work was organized}
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[node distance=8mm and 8mm]
+\node[dado,text width=3cm] (p) {\textbf{Pedro}\\goals, decisions, review};
+\node[forte,text width=4.2cm,right=of p] (c) {\textbf{Claude}\\writes the requests, reviews each report, consolidates, runs Colab};
+\node[caixa,text width=3.2cm,above right=2mm and 12mm of c] (x2) {\textbf{Codex 2}\\critical review, projection, $f_{\rm NL}$};
+\node[caixa,text width=3.2cm,right=12mm of c] (x4) {\textbf{Codex 4}\\field and purity};
+\node[caixa,text width=3.2cm,below right=2mm and 12mm of c] (x5) {\textbf{Codex 5}\\training on simulations and I};
+\node[dado,text width=4.2cm,below=14mm of c] (col) {\textbf{Google Colab}\\CPU for batches of skies\\A100 for HMC and training};
+\node[dado,text width=3cm,below=14mm of p] (out) {\textbf{Outputs}\\reports, method log,\\this document};
+\draw[seta] (p) -- (c);
+\draw[{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]},thick,draw=tinta!70] (c) -- (x2.west);
+\draw[{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]},thick,draw=tinta!70] (c) -- (x4);
+\draw[{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]},thick,draw=tinta!70] (c) -- (x5.west);
+\draw[seta] (c) -- (col);
+\draw[seta,dashed] (x5.south) |- node[rot,near start,right] {requests skies} (col.east);
+\draw[seta] (c) -- (out);
+\end{tikzpicture}
+\caption{Double arrows: written request and report back. Three Codex sessions worked in parallel, each with its own history. No result was accepted without review; the mistakes caught along the way are listed in the method log.}
+\end{figure}
+\hyphenpenalty=50 \exhyphenpenalty=50

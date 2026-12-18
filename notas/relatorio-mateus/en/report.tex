@@ -1,0 +1,204 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage[english]{babel}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage{float}
+\definecolor{azul}{HTML}{1F4FD8}
+\usepackage[colorlinks=true,linkcolor=azul,urlcolor=azul,citecolor=azul]{hyperref}
+\setlist{itemsep=2pt,topsep=4pt}
+\newcommand{\cell}{C_\ell}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+
+\title{Mitigating imaging systematics in HEALPix galaxy count maps\\[4pt]
+\large Report on a prototype using the public DESI LRGs}
+\author{Pedro\\[2pt]\small with Claude (Anthropic) and Codex (OpenAI) as computing agents}
+\date{17 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent This report summarizes one day of exploratory work on how to correct the galaxy density for imaging systematics (depth, seeing, dust, stars) without erasing the cosmological signal on large scales. Since we do not yet have the data from your survey, the whole prototype was built on the public LRG sample from DESI Legacy Imaging DR9 and on simulated skies. We compared nine approaches, ranging from linear regressions to neural networks trained only on simulations and a field-level Bayesian inference. The most robust result is methodological: \textbf{validating the correction on randomly drawn pixels leaks information}, and it lets flexible methods erase up to 80\% of the power at $\ell=2$--10. Some methods pass the criteria we set for the amplitude of the power spectrum; there is not yet a reliable measurement of $f_{\rm NL}$. Before going further, we would like your take on whether the questions addressed here are the ones that matter for your case.
+\end{abstract}
+
+\section*{What we found, on one page}
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Leakage through cross-validation is the main finding.} With 16 systematics maps, the vector of map values in a pixel essentially pins down its position on the sky (79\% of pixels are located within 1° of their true position). If the validation folds draw individual pixels at random, the method ``sees'' the neighbours of the test pixel and learns the density field itself. A boosting model trained this way keeps only \textbf{19\%} of the power at $\ell=2$--10 on a sky with no systematics at all; with folds made of nside-8 blocks, it keeps 88\%. The rule of thumb: always use spatially contiguous folds.
+\item \textbf{Linear mode projection inside the likelihood is the best baseline.} It costs $+0.15\%$ in the variance of the amplitude and shifts nothing on the clean sky ($\hat A = 1.0005$ on the data). Adding the P10 seeing maps in $r$ and $z$ (18 maps in total) reduces the bias from a seeing-driven selection from $+0.0128$ to $+0.0044$.
+\item \textbf{Additive contamination (stars in the sample) calls for a different tool.} Removing the mean by regression underestimates the amplitude by $\sim\!6\%$ (a $(1-p)^2$ dilution). A joint inference of the field, the completeness and the purity, with HMC, separates the two effects through the variance. It only converges with correctly sized intervals when the purity is calibrated externally; with the 2.19 million DESI spectra, the stellar fraction lies between 0.14\% and 0.37\% per bin.
+\item \textbf{A network trained only on simulations, plus a transfer function, passes at nside 256.} Its error on the completeness is 1.7 to 3.4 times smaller than that of linear projection for the non-linear selections, and the shift in $A$ stays at $\le 0.11\,\sigma$ at 95\%.
+\item \textbf{$f_{\rm NL}$: not yet.} The clean skies are calibrated (coverage 58–74\%), but a selection shape that no basis had seen produces a bias of $+26$, and the real data show an excess at $\ell=2$--4 tied to seeing in the DES region that no simulation reproduces.
+\end{enumerate}
+
+\input{flows}
+
+\clearpage
+\section{The problem and the model}
+
+In pixel $i$, the expected count is
+\begin{equation}
+\lambda_i = \bar n\, f_{{\rm pix},i}\,(1+\delta_i)\,F(\mathbf s_i),
+\end{equation}
+where $\delta$ is the density contrast, $f_{\rm pix}$ the observed fraction of the pixel, $\mathbf s_i$ the vector of systematics maps and $F$ the completeness (selection). The usual correction is to weight by $w=1/\hat F$, with $\hat F$ fitted by regressing the counts on the maps (Poisson loss). The risk is \emph{overcorrection}: the regression learns $F(\mathbf s)\,[1+\mathbb E(\delta\mid\mathbf s)]$, and any chance correlation between $\delta$ and the maps is removed along with it. On large scales, where there are few modes and the maps have structure, this erases signal.
+
+Two families of contamination were considered: \textbf{multiplicative} (selection, $F\neq1$) and \textbf{additive} (unclustered interlopers, fraction $p$):
+\begin{equation}
+\lambda_i = \bar n f_{{\rm pix},i}\,\big[(1-p)(1+\delta_i)F(\mathbf s_i) + p\,G(\mathbf s_i)\big].
+\end{equation}
+
+\section{Data and simulations}
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{Data.} LRGs from the DESI Legacy Imaging Surveys DR9 (the public catalogue used in the cross-correlation with CMB lensing), nside 256, $\sim$371,000 pixels in three imaging regions: North (BASS/MzLS), DECaLS and DES. First redshift bin unless stated otherwise; the $f_{\rm NL}$ work uses all four.
+\item \textbf{Maps.} 16 maps: EBV, stellar density, depths (galaxy and PSF in $g,r,z$, W1, W2) and PSF size in $g,r,z$. Later, the per-pixel P10 of the seeing in $r$ and $z$, built from the individual exposures.
+\item \textbf{Simulated skies.} Lognormal fields with the CAMB power spectrum in the real redshift windows, Poisson-sampled on the real mask, with families of contamination: \emph{clean}, \emph{linear}, \emph{non-linear}, \emph{non-local} (dependence on the neighbourhood), \emph{step}, \emph{interaction} (dust~$\times$~PSF products), \emph{seeing} and \emph{additive} (3\% interlopers). The main batch has 160 skies per family; other tests used up to 1,280.
+\item \textbf{Frozen criteria.} For the amplitude $A$ of the power spectrum: $|\text{bias}|<0.2\,\sigma_{\rm ref}$, coverage of the 68\% interval between 55\% and 80\%, and width below $1.2\times$ that of the clean sky without mitigation.
+\end{itemize}
+
+\section{Methods compared}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+Method & Idea \\
+\midrule
+A. Linear & Poisson regression on the 16 maps (equivalent to the public DESI weight) \\
+B. Quadratic & quadratic and cross terms \\
+C. GAM & additive smooth functions, one per map \\
+D. Neural network & MLP with Poisson loss, the 5 folds trained jointly on the GPU \\
+E. Boosting & LightGBM with Poisson loss \\
+Graph & Chebyshev network on the HEALPix neighbours \\
+Mode projection & the maps enter as marginalized modes in the Gaussian likelihood of the $\cell$ \\
+G. Field & joint HMC of $\delta$ (lognormal), smooth $F$ and purity $p$, in JAX \\
+H. Training on simulations & context network (Deep Sets) that never sees the real sky; 5-way cross-fitting \\
+I. Transfer & measures on simulated skies how much each method removes per $\ell$ range, and corrects for it \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Result 1: leakage through cross-validation}
+
+With folds of randomly drawn pixels, 79\% of the pixels can be located within 1° of their true position from the 16 systematics values alone; with nside-8 blocks, 10\%. On a null sky at nside 256, boosting validated on pixels removes 6.93\% of the power at $\ell=80$--129; with blocks, 0.005\%. Figure~\ref{fig:lote} shows the effect over the 160 skies: boosting with random pixels (red dashed line) erases most of the large-scale power in every family, \emph{including the clean sky}. No $\chi^2$ against the maps detects this: on the real data, boosting on pixels has the lowest $\chi^2$ of all (Table~\ref{tab:reais}).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{lote_en.pdf}
+\caption{Fraction of the power left after the correction, $\langle C_\ell^{\rm corr}\rangle/\langle C_\ell^{\rm clean}\rangle$, over 160 simulated skies (boosting with random pixels: $\sim$82 skies). Dashed: random-pixel folds; solid: nside-8 block folds. Error bars: paired standard error.}
+\label{fig:lote}
+\end{figure}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{Fraction of power at $\ell=2$--10} & \multicolumn{2}{c}{$\chi^2$ on the real data}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Method & pixels & blocks 8 & pixels & blocks 8 \\
+\midrule
+No weights & --- & --- & \multicolumn{2}{c}{3,808} \\
+Linear & 0.867 & 0.905 & 1,353 & 1,384 \\
+Quadratic & 0.799 & 0.858 & 726 & 756 \\
+GAM & --- & --- & 323 & 360 \\
+Network & --- & --- & 332 & 738 \\
+Boosting & \textbf{0.198} & 0.879 & \textbf{20.7} & 675 \\
+Graph & --- & 0.99\textsuperscript{*} & 457 & 1,015 \\
+\bottomrule
+\end{tabular}
+\caption{Simulated clean sky (left) and $\chi^2$ of the corrected counts against the maps on the real data (right). The low $\chi^2$ of boosting on pixels is a symptom of the leakage, not of quality. \textsuperscript{*}Only 2 skies.}
+\label{tab:reais}
+\end{table}
+
+Even without leakage, every weighting method removes something at $\ell<10$ (linear with blocks: 9.5\%; quadratic: 14\%). This motivates the transfer function (I) and mode projection.
+
+\section{Result 2: mode projection as the baseline}
+
+Marginalizing over the maps as modes in the likelihood, $\mathbf C = \mathbf S(A) + \mathbf N + \mathbf X\boldsymbol\Lambda\mathbf X^\top$, does not fit pixel-by-pixel weights and is therefore free of the leakage. It costs $+0.15\%$ in the variance of $A$ and gives $\hat A=1.0005$ on the data with 16 maps. A blind selection among candidates picked the P10 of the seeing in $r$ and $z$, which accounts for 88.6\% $[81.9,\,96.4]$ of the gain from the extra maps. With 18 maps, the bias for an injected seeing-driven selection drops from $+0.0128$ to $+0.0044$, and the shift on the data is $\Delta\hat A=-0.0037$ (full sky) and $-0.012$ (South). More inputs mean more signal loss; transferring the coefficients between regions fails; the population change between regions is negligible ($\sim$0.5\% in $C_{100}$).
+
+\section{Result 3: interlopers and field-level inference}
+
+With 3\% injected interlopers, any correction that only removes the mean underestimates $A$ by 5.9\%. The field model (G) fits $\delta$, $F$ and $p$ jointly: what separates the populations is the second moment, $\mathbb E[(y-\mu)^2-n/e^2]\approx A\,V\,(\mu-pG)^2$. It recovers $p=2.94\%$ (injected: 3\%) and brings the bias down to $-0.16\%$, but with $p$ free, $A$ and $p$ are degenerate. The solution was to calibrate the purity externally with the DESI DR1 spectra: 2.19 million targets with spectra, stellar fraction from 0.14\% (bin 1) to 0.37\% (bin 4), rising steeply with stellar density.
+
+Long chains (4 chains, 2,000 retained samples) were run on an A100:
+
+\begin{center}\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{llrrrr}
+\toprule
+nside & family & bias in $A$ & width / clean & coverage & chains with $\hat R>1.01$ \\
+\midrule
+64 & additive, mixed prior & $-0.37\,\sigma$ & 1.67 & 74\% & 23/50 \\
+64 & additive, calibrated purity & $-0.26\,\sigma$ & \textbf{1.05} & 58\% & \textbf{0/50} \\
+128 & additive, mixed prior & $-0.61\,\sigma$ & 1.70 & 69\% & 21/32 \\
+128 & additive, calibrated purity & $-0.45\,\sigma$ & \textbf{1.08} & 53\% & \textbf{0/32} \\
+64 / 128 & clean, calibrated purity & $-0.20$ / $-0.29\,\sigma$ & 1.00 & 54 / 53\% & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+With the purity calibrated, width and convergence pass. What remains is a negative bias shared by all families, the clean one included, which comes from the reference and not from the contamination. At nside 256, $\hat A\approx0.964$ in every family: the Vecchia approximation to the field precision, together with the noise, accounts for $\sim\!-2.7\%$. With the field written through exact harmonic synthesis (coefficients up to $\ell=767$), the last A100 run (4 skies per family, 4 chains, 2,000 samples) brings $\hat A$ to 0.993 (clean), 0.996 (non-linear) and 0.997 (additive), with $\hat R<1.01$ in 11 of 12 skies and the purity of the additive family recovered at 3.25\% (injected: 3\%). These are only four skies per family: it fixes the problem, but does not yet certify the calibration at 256. On the real data, bin 1 gives $A=1.058$ at nside 64 and $1.212$ at 128; this difference is not yet understood.
+
+\section{Result 4: network trained on simulations (H) plus transfer (I)}
+
+The H network never sees the real sky: it learns $F$ from thousands of simulated skies with context (summary statistics of the sky), using five-way cross-fitting so that the sky being corrected never enters the context that corrects it. At nside 64, relying on the sky itself cost $0.31\,\sigma$ in $A$, above the budget. At nside 256, on the A100:
+
+\begin{center}\small
+\begin{tabular}{lrr}
+\toprule
+family & error in $F$, H & error in $F$, linear 16 \\
+\midrule
+linear & 1.29\% & 1.05\% \\
+non-linear & \textbf{0.92\%} & 3.14\% \\
+non-local & \textbf{0.73\%} & 1.26\% \\
+step & \textbf{0.65\%} & 1.38\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+With I, the largest paired shift in $A$ across the four selection families is $0.061\,\sigma$ (95\% limit: 0.111). The absolute bias is only guaranteed up to $0.45\,\sigma$. H does not model interlopers ($-4.7\,\sigma$ on the additive family). For the power spectrum, quadratic + I passes narrowly at 95\% over 1,280 extra skies (0.193 against 0.2). A residual detector that expands the basis whenever it finds structure picks the right pair of maps in 50/50 injected interactions, but the calibration of I depends on which functions the detector is able to tell apart. \textbf{Calibrating the entire selection procedure is the common weak point that remains.}
+
+\section{Result 5: end-to-end $f_{\rm NL}$}
+
+With four bins and the scale-dependent bias injected into the skies ($f_{\rm NL}\in\{-25,\dots,+50\}$):
+\begin{itemize}[leftmargin=*]
+\item Projecting 18 maps brings the bias from a seeing-driven selection from $+36$ down to $+0.6$, but the non-linear family stays at $+17$.
+\item Coverage under the null rose from 47\% to 67\% by transforming the low-$\ell$ bandpowers and calibrating the cut on the clean skies themselves; inverting tests at six values of $f_{\rm NL}$, it lies between 58\% and 74\%.
+\item A mixed basis of 35 modes per bin brings the non-linear family down to $+0.34$ (at a cost of 6.9\% in $\sigma(f_{\rm NL})$), but an unseen selection leaves a bias of $+26$ with zero coverage; projecting per region reduces it to $+12$.
+\item In the data, the bin-1 auto-spectrum at $\ell=2$--4 is far above expectation and depends on the seeing maps in the DES region. Projecting two extra maps can increase the power in one bandpower, but no simulated scenario reproduces the observed amplitude.
+\end{itemize}
+\textbf{Conclusion: there is no approved measurement of $f_{\rm NL}$.}
+
+\section{What we would recommend today}
+
+\begin{enumerate}[leftmargin=*]
+\item Always cross-validate on contiguous blocks (nside 8 or regions), and test every method on simulated skies with the \emph{same} implementation used on the data.
+\item Mode projection as the baseline for the amplitude; weighting methods only with a transfer function measured on simulations.
+\item If interlopers are suspected, field-level inference with purity calibrated from spectra.
+\item A network trained on simulations + I as a candidate for non-linear selections, with the caveat about calibrating the selection.
+\item No conclusion at $\ell<10$ without this entire protocol.
+\end{enumerate}
+
+\section{What we need from you}
+
+Everything above was done with public data as a stand-in. To know whether it is worth continuing, and in which direction:
+\begin{enumerate}[leftmargin=*]
+\item Which survey, resolution (nside) and area? Are your systematics maps the same ones (depth, seeing, EBV, stars)?
+\item Do you have access to the individual exposures, or only to the coadded maps?
+\item Which redshift bins, and what is the end goal: power spectrum amplitude, $f_{\rm NL}$, cross-correlation with another tracer?
+\item Are there mocks of the survey (with the real mask and selection)? How many?
+\item Is there spectroscopy for part of the sample to measure the purity?
+\item Is this the kind of problem your group runs into, or is the bottleneck somewhere else?
+\end{enumerate}
+
+\section*{How it was done and where it lives}
+
+The work was done in one day with AI agents (Claude, from Anthropic, coordinating; three Codex sessions, from OpenAI, as parallel researchers; Google Colab with CPU and an A100). Each round was reviewed before being accepted, with criteria fixed before looking at the results, and every number above comes from reproducible reports in the project repository (14 rounds, with scripts and seeds). An interactive method log, with more figures and the list of mistakes caught along the way, is at \url{https://claude.ai/artifact/4vjShQBr3p6ynmv74Z8xDi}.
+
+\end{document}
