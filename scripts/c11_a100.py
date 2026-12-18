@@ -1,5 +1,7 @@
 """Tempos dos ciclos retidos da A100 e evolução temporal, usando os arquivos originais."""
 from pathlib import Path
+import hashlib
+import json
 import numpy as np
 import pandas as pd
 from c11_diagnostico import arquivos, resumir
@@ -37,9 +39,18 @@ def longas():
 
 def novas(pasta):
     rows=[]
+    hashes={}
     for nome,z in arquivos(pasta):
-        import json
         cfg=json.loads(str(z['config']))
+        ns=cfg['ns']
+        if ns not in hashes:
+            path=out/'entrada/nativo.npz' if ns==256 else c8.parent/f'entrada/ns{ns}.npz'
+            hashes[ns]=hashlib.sha256(path.read_bytes()).hexdigest()
+        assert cfg['sha']==hashes[ns],nome
+        assert cfg['modelo']=='livre' and cfg['cadeias']==4 and cfg['aquecimento']==400,nome
+        assert cfg['metodo']==('harmonico' if ns==256 else 'orbita'),nome
+        assert len(z['tempos'])*cfg['bloco']==cfg['aquecimento']+cfg['retidos'],nome
+        assert np.all(z['tempos']>0) and len(z['tr'])==cfg['retidos'],nome
         for N in sorted({cfg['retidos'],min(2000,cfg['retidos'])}):
             d={k:z[k] for k in ('colunas','config','tempos','tr')}
             cfg1=dict(cfg,retidos=N)
@@ -47,7 +58,34 @@ def novas(pasta):
             d['tr']=d['tr'][:N]
             d['tempos']=d['tempos'][:(cfg['aquecimento']+N)//cfg['bloco']]
             rows.append(resumir(d))
-    return pd.DataFrame(rows)
+    compacto=pasta/'resumo_compacto.csv'
+    if not rows and compacto.exists():
+        # A transferência da segunda execução só preservou o resumo a quatro casas.
+        # 4.000 retidos por cadeia conforme comando e confirmação da A100.
+        df=pd.read_csv(compacto)
+        assert (df.fam=='aditiva').all() and (df.prior=='misto').all() and (df.metodo=='orbita').all()
+        assert len(df)==82 and df.cobre.isin([0,1]).all() and not df.isna().any().any()
+        for ns,n in ((64,50),(128,32)):
+            assert sorted(df[df.ns==ns].i)==list(range(n))
+        for k in ('A','p'):
+            assert (df['bulk_'+k]>0).all() and (df.segundos>0).all()
+            # Os três termos foram arredondados independentemente a 10^-4.
+            taxa=df['por_s_'+k]
+            residual=abs(df['bulk_'+k]-taxa*df.segundos)
+            assert (residual<=.00005001*(1+taxa+df.segundos)).all()
+        return df.assign(retidos=4000,fonte='resumo_compacto.csv',
+                         rh_efetiva=np.nan,bulk_efetiva=np.nan)
+    df=pd.DataFrame(rows)
+    if len(df):
+        assert not df.duplicated(['ns','fam','i','prior','metodo','retidos']).any()
+        if (pasta/'resumo.csv').exists():
+            anterior=pd.read_csv(pasta/'resumo.csv')
+            key=['ns','fam','prior','i','retidos']
+            novo=df.set_index(key)
+            anterior=anterior.set_index(key)
+            for k in ['A','p','rh_A','rh_p','lo','hi','largura']:
+                np.testing.assert_allclose(novo.loc[anterior.index,k],anterior[k],equal_nan=True)
+    return df
 
 
 def contrastes(x):
@@ -79,7 +117,8 @@ def contrastes(x):
           'Os resultados abaixo são calculados por `scripts/c11_a100.py` nos arquivos depositados. '
           'Cada linha compara os mesmos IDs e o mesmo prior. As taxas são medianas do ESS central por segundo de amostragem retida. '
           'A coluna conjunta exige R̂ < 1,01 em A e em p. A meta de 95% só pode ser avaliada com o lote completo de 64 ou 128. '
-          'Os 2.000 iniciais pertencem às mesmas cadeias de 4.000 quando as duas linhas aparecem.','',
+          'Em 64 e 128, o núcleo conjunto tem somente o resumo compacto de 4.000 passos por cadeia. '
+          'C8 e o harmônico em 256 têm traços completos com 2.000 passos por cadeia.','',
           '| NSIDE | Família | Prior | Método | Retidos | Céus | A C8 | A C11 | R̂ A e p | ESS/s A antes → depois | ESS/s p antes → depois |',
           '|---:|---|---|---|---:|---:|---:|---:|---:|---:|---:|']
     for r in rows:
@@ -108,7 +147,8 @@ def main():
         rows.append(dict(zip(('ns','fam','prior','metodo','retidos'),key),n=len(d),
              bons_A=(d.rh_A<1.01).sum(),bons_p=(d.rh_p<1.01).sum(),
              bons_ambos=((d.rh_A<1.01)&(d.rh_p<1.01)).sum(),
-             bons_efetiva=(d.rh_efetiva<1.01).sum(),A=d.A.mean(),p=d.p.mean(),
+             bons_efetiva=(d.rh_efetiva<1.01).sum() if d.rh_efetiva.notna().all() else np.nan,
+             A=d.A.mean(),p=d.p.mean(),
              **{k:d[k].median() for k in ('bulk_A','bulk_p','por_s_A','por_s_p','por_s_efetiva','segundos')}))
     res=pd.DataFrame(rows)
     contrastes(x)

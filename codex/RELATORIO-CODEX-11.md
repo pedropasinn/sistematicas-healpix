@@ -1,8 +1,8 @@
 # Rodada 11 · O campo na resolução nativa
 
-**O desvio de 256 vem principalmente da precisão local quando as contagens são ruidosas.** O teste de escore reproduz a direção e a ordem de grandeza sem amostrador. Com o espectro harmônico do gerador, os quatro pilotos limpos passam de 0,96426 para 0,99409, com deslocamento positivo em todos os céus.
+**O desvio de 256 vem principalmente da precisão local quando as contagens são ruidosas.** O teste de escore reproduz a direção e a ordem de grandeza sem amostrador. Com o espectro harmônico do gerador, a A100 elevou a média de 0,96426 para 0,99343 na limpa, de 0,96571 para 0,99586 na não linear e de 0,96422 para 0,99675 na aditiva. São quatro céus, com limitações de convergência nos coeficientes de seleção.
 
-**A calibração simulada resolve a largura e a convergência da aditiva em 64 e 128, mas falha no critério de viés.** Na A100, os 82 casos aditivos calibrados passam em R̂ de A e p. Só a não linear em 64 passa nos três limites com o prior calibrado. Com prior misto, a nova proposta conjunta melhora a mistura nos nove ajustes locais.
+**A calibração simulada atende aos limites de largura e de R̂ da aditiva em 64 e 128, mas falha no critério de viés.** Na A100, os 82 casos aditivos calibrados dessas duas resoluções passam em R̂ de A e p. Só a não linear em 64 passa nos três limites com o prior calibrado. Com prior misto, o novo transporte conjunto e 4.000 passos retidos também passam em 82/82. O ESS por segundo de A quase triplica. O ganho de convergência não corrige o viés nem reduz a largura do prior misto.
 
 **No bin 1, o excesso de pares a menos de 4′ explica a maior parte da mudança de variância com a resolução.** A contribuição de intrusos permitida pelos espectros é insuficiente para explicar o excesso nativo mesmo sob uma distribuição espacial adversarial.
 
@@ -10,13 +10,27 @@
 
 As barras do painel B são erros padrão entre os 12 blocos. No painel C mostram a dispersão de um céu entre os 50 mocks limpos.
 
-**Estado da validação em CUDA.** As duas rodadas originais já foram analisadas. Os pacotes novos foram entregues ao Claude, que confirmou a fila da A100. Os resultados de C11 acima são pilotos em CPU. O [acompanhamento](../saidas/c11/A100.md) é gerado por `scripts/c11_a100.py` a partir dos NPZ em `saidas/c11/a100` e `saidas/c11/orbita_a100`. O código compara cada céu com o resultado de C8 para o mesmo ID, família e prior, incluindo intervalos de bootstrap para os ganhos de ESS/s.
-
-
+[Comparação em CUDA](../saidas/c11/A100.md) · [Diagnósticos das cadeias](../saidas/c11/a100_resumo.csv) · [Contrastes pareados](../saidas/c11/a100_pareado.csv)
 
 ## 1. Diagnóstico de NSIDE 256
 
-O agregado da A100 registra médias de 0,9643, 0,9657 e 0,9642 na limpa, não linear e aditiva. São os mesmos quatro céus por família. As doze medições não são independentes.
+**Resultado principal da A100 em 256.** Recalculei os diagnósticos dos 12 NPZ e conferi o identificador SHA-256 da entrada, os percentis e os resultados contra o CSV recebido. Prior misto nas duas colunas, quatro cadeias, 400 + 2.000. As doze diferenças por família e ID são positivas. Os intervalos pareados são descritivos com apenas quatro céus.
+
+| Família | C8 local de dez vizinhos | C11 harmônico | ΔA [bootstrap 95%] | Cobertura C11 | Meia largura | R̂ A e p < 1,01 |
+|---|---:|---:|---:|---:|---:|---:|
+|Limpa|0,96426|0,99343|+0,02918 [0,02736, 0,03083]|2/4|0,00990|4/4|
+|Não linear|0,96571|0,99586|+0,03015 [0,02696, 0,03288]|3/4|0,01182|4/4|
+|Aditiva|0,96422|0,99675|+0,03252 [0,02845, 0,03556]|4/4|0,01578|3/4|
+
+A mudança recuperou cerca de 82% do déficit médio na limpa. O deslocamento médio de +0,02918 é próximo do previsto pelo teste de escore e do piloto independente com Healpy. O ganho aparece também em A(1−p)² na aditiva, de 0,90656 para 0,93286. A razão de larguras aditiva/limpa ainda vale 1,59. Aumentar a precisão da modelagem espacial não elimina a necessidade de informação sobre a pureza.
+
+**Limites de convergência.** O céu aditivo 1 teve R̂ de 1,01126 para A e 1,01027 para p. Em todos os ajustes, o ESS central mínimo de A foi 472 e o de p foi 388. As duas potências de modos brancos e A(1−p)² tiveram R̂ máximo menor que 1,007. Na aditiva, o ESS/s mediano de A passou de 4,16 para 11,33 e o de p de 3,24 para 10,10. Na limpa, o de A caiu de 14,89 para 12,98. A aceitação da pior cadeia foi 76,95%.
+
+A mistura dos mapas de seleção é mais lenta. No HMC harmônico, R̂ excedeu 1,01 para seeing em 5/12, EBV em 12/12, interação em 2/12 e estrelas em 11/12. Os máximos de EBV e estrelas foram 1,0393 e 1,0503. O ESS mínimo do coeficiente estelar foi 80. Isso impede certificar a convergência conjunta de todo o campo ou usar os coeficientes como medidas finais. As alterações simultâneas da precisão, parametrização e dinâmica também impedem atribuir cada milésimo da diferença a uma única mudança. O escore independente do HMC, as inicializações e os dois cálculos harmônicos sustentam a atribuição principal à aproximação de covariância sob ruído.
+
+[Resultados por parâmetro](../saidas/c11/a100_c11.csv) · [Resultados pareados](../saidas/c11/a100_pareado.csv) · [Log da A100](../saidas/c11/a100/c11.log)
+
+O agregado original de C8 registra médias de 0,9643, 0,9657 e 0,9642 na limpa, não linear e aditiva. São os mesmos quatro céus por família. As doze medições não são independentes.
 
 A energia média de D aplicado ao log dos 50 campos verdadeiros, com a correção de média lognormal, é 0,99955 ± 0,00044 por pixel. A razão de variâncias é 0,99905 ± 0,00099 e a razão dos segundos momentos do contraste é 0,99901 ± 0,00142. A geometria e a janela são as do gerador. A normalização global está correta a essa precisão. [Teste](../scripts/c11_fixo.py) · [Resultados](../saidas/c11/ns256/verdade.csv)
 
@@ -30,12 +44,11 @@ A comparação de resoluções reforça o diagnóstico. Em 16 blocos de até 256
 
 Nos quatro limpos da A100, a média em cada quarto da cadeia mista foi 0,9626, 0,9649, 0,9653 e 0,9642. Com o prior calibrado foi 0,9629, 0,9645, 0,9650 e 0,9642. Um transiente residual pode afetar o começo, mas prolongar o trecho final com o mesmo alvo não mostra tendência de recuperar 1.
 
-
-**Correção proposta para a A100.** Substituí D por uma síntese do próprio espectro gaussiano do gerador, sem recalibrar A nos quatro céus. A parametrização usa coeficientes harmônicos reais e imaginários brancos até ℓ = 767, a mesma janela já presente em Cℓ e gradiente pela transposta da síntese. Os fatores associados de Legendre usam recorrência normalizada, simetria norte/sul e transformação de Bluestein para os anéis HEALPix de comprimentos diferentes. As contagens continuam Poisson por pixel observado. Os 16 coeficientes, antes marginalizados, agora são explícitos, com o mesmo prior. O intercepto é livre, com verificação de distância prática à borda.
+**Implementação na A100.** Substituí D por uma síntese do próprio espectro gaussiano do gerador, sem recalibrar A nos quatro céus. A parametrização usa coeficientes harmônicos reais e imaginários brancos até ℓ = 767, a mesma janela já presente em Cℓ e gradiente pela transposta da síntese. Os fatores associados de Legendre usam recorrência normalizada, simetria norte/sul e transformação de Bluestein para os anéis HEALPix de comprimentos diferentes. As contagens continuam Poisson por pixel observado. Os 16 coeficientes, antes marginalizados, agora são explícitos, com o mesmo prior. O intercepto é livre, com verificação de distância prática à borda.
 
 A comparação com Healpy em NSIDE 64, permutando todos os pixels, deu erro máximo de 2,8 × 10⁻¹³ na síntese e 1,9 × 10⁻¹² no adjunto. Na resolução nativa validei a recorrência e a síntese em blocos nos 371.337 pixels contra Healpy, com erro máximo de 4,3 × 10⁻¹³ e RMS de 3,1 × 10⁻¹⁴ ([teste](../scripts/c11_nativo.py)). O teste de integração em CPU em NSIDE 16 usou dados mínimos artificiais apenas para verificar a execução. O pacote nativo contém **só 256**, sem verdade nem catálogo real. Gera checkpoints, traços, R̂ por postos dividido e dobrado, ESS central e de caudas de A, a, p, amplitude efetiva, coeficientes e potências latentes em duas faixas. [Pacote A100](../saidas/c11/c11_256.zip) · [Síntese](../scripts/c11_sht.py) · [Amostrador](../scripts/c11_gpu.py) · [Diagnósticos](../scripts/c11_diagnostico.py)
 
-O aviso ao Claude foi entregue pelo tuios, mensagem 7. No Colab, após extrair, executar `python -Bu scripts/c11_gpu.py --fim 1 --familias limpo` e depois `python -Bu scripts/c11_gpu.py`. O segundo comando reaproveita o primeiro. A versão padrão inclui quatro céus por família, prior misto e 400 + 2.000 passos por cadeia. A opção `--prior calibrado` usa as medições simuladas de C8.
+Para reproduzir no Colab, após extrair, executar `python -Bu scripts/c11_gpu.py --fim 1 --familias limpo` e depois `python -Bu scripts/c11_gpu.py`. O segundo comando reaproveita o primeiro. A versão padrão inclui quatro céus por família, prior misto e 400 + 2.000 passos por cadeia. A opção `--prior calibrado` usa as medições simuladas de C8.
 
 **Intervenção no mesmo céu.** Rodei em CPU o modelo livre com prior misto e o espectro exato, usando Healpy para a síntese e o adjunto. Mantive as contagens, a exposição, a base e a parametrização da amplitude. Mudei a representação do campo e a dinâmica do HMC. O passo foi 0,52 com jitter e dois estágios duplos por trajetória. Usei uma cadeia por céu, com 100 + 400 no primeiro e 80 + 200 nos demais. Os erros de Monte Carlo aproximados usam desvio dividido pela raiz do ESS central do traço dividido. Não há R̂ entre cadeias nesses pilotos.
 
@@ -49,12 +62,24 @@ O aviso ao Claude foi entregue pelo tuios, mensagem 7. No Colab, após extrair, 
 
 A mudança média é +0,02983 ± 0,00089 pelo erro padrão das quatro diferenças, consistente com a previsão de escala do escore. O controle usa pseudo-Cℓ em faixas de 40 a partir de ℓ = 20, com molde estimado nos outros 46 mocks e pesos proporcionais ao número de modos vezes sinal/(sinal + ruído)². A média espectral desses quatro está no percentil 20 das médias de quartetos dos demais 46. O restante do desvio é compatível com a realização do lote. Os pilotos têm ESS de A entre 22 e 80 e não certificam calibração. [Cadeias resumidas](../saidas/c11/piloto.csv) · [Comparação por ID](../saidas/c11/contraste.csv) · [Controle](../scripts/c11_contraste.py)
 
-
 ## 2. Amplitude e pureza na aditiva
+
+**Meta alcançada em 64 e 128 sob o prior misto.** A A100 completou os mesmos 50 e 32 céus aditivos com o transporte conjunto, quatro cadeias, 400 passos de aquecimento e 4.000 retidos por cadeia. Nos 82 ajustes, A e p ficaram simultaneamente abaixo de 1,01 em R̂. O objetivo era pelo menos 95% por resolução. O C8 original tinha 2.000 passos retidos. A coluna de convergência reflete a mudança de núcleo e a duração maior. A comparação de ESS/s controla o tempo, e os pilotos locais abaixo mantêm o mesmo número de passos.
+
+| NSIDE | Ambos passam em C8 → C11 | R̂ máximo A / p em C11 | ESS/s mediano A | ESS/s mediano p |
+|---|---:|---:|---:|---:|
+|64|18/50 → 50/50|1,0060 / 1,0074|324 → 918|254 → 701|
+|128|6/32 → 32/32|1,0078 / 1,0086|117 → 332|95 → 268|
+
+Calculando a razão de ESS/s por céu antes de tomar a mediana, o ganho em A foi 2,63 [2,48, 2,93] em 64 e 2,81 [2,59, 3,10] em 128. Em p, 2,79 [2,55, 3,05] e 2,54 [2,43, 2,95]. Intervalos de 95% por bootstrap pareado. O ΔA médio foi +0,00013 [−0,00018, +0,00043] e −0,00001 [−0,00039, +0,00038]. A correlação posterior média permanece alta, 0,840 e 0,826. O novo núcleo explora melhor a distribuição.
+
+O prior misto continua insuficiente para o placar científico da aditiva. Com 4.000 retidos, Â é 0,99436 e 0,99353, viés de −0,361 e −0,608 σ_ref, cobertura de 38/50 e 21/32 e custo de largura de 1,915 e 1,850. A tabela da seção 3 mantém os dois lotes originais intactos.
+
+**Limitação dos arquivos.** Da execução nova em 64 e 128, o navegador permitiu recuperar apenas o [CSV compacto por céu](../saidas/c11/orbita_a100/resumo_compacto.csv), arredondado a quatro casas. Conferi os 82 IDs, os priors, as famílias e a consistência de ESS, segundos e ESS/s dentro do arredondamento. Os máximos de R̂ ficam suficientemente abaixo do limite para o arredondamento não alterar o veredito. Esses R̂ e ESS foram calculados no Colab. Não pude recalculá-los localmente, verificar as caudas ou isolar os primeiros 2.000 passos desse lote. Os 516 ajustes de C8 e os 12 harmônicos de C11 têm traços completos. [Resumo das execuções](../saidas/c11/A100.md) · [Bootstrap](../saidas/c11/a100_pareado.csv)
 
 A proposta conjunta amostra p e log s, com s = √a, mantendo fixo (z + pG)/s, onde z é o log da intensidade de galáxias antes de subtrair av/2. Em cada estado calculo o gradiente e a informação de Fisher de Poisson nessas duas direções. A gaussiana local bidimensional fornece a marginal truncada de p com a massa discreta em zero e a condicional de log s. Metropolis usa Poisson exato, prior, jacobiano do intercepto e a densidade reversa recalculada no candidato. O passo de escala centrado de C8 permanece na comparação em 64 e 128. O amostrador harmônico aplica a mesma proposta com coeficientes explícitos. A transformação pretende reduzir autocorrelação, preservando a correlação física da posterior. [Núcleo](../scripts/c11_orbita.py) · [Comparação](../scripts/c11_mistura.py)
 
-**Nas cadeias originais da A100, A(1−p)² já converge nos 82 céus aditivos de 64 e 128 sob o prior misto.** A e p separadamente passam juntas em apenas 18/50 e 6/32. A correlação média é 0,838 e 0,826. A direção mal identificada é a separação entre pureza e potência. Com a medição simulada, as correlações caem a 0,262 e 0,328, a média de p fica em 3,003% e 2,967% e ambos passam nos 82 céus. Esse ganho junta informação externa e mudança do núcleo de p em C8.
+**Nas cadeias originais da A100, A(1−p)² já passa no teste de R̂ nos 82 céus aditivos de 64 e 128 sob o prior misto.** A e p separadamente passam juntas em apenas 18/50 e 6/32. A correlação média é 0,838 e 0,826. A direção mal identificada é a separação entre pureza e potência. Com a medição simulada, as correlações caem a 0,262 e 0,328, a média de p fica em 3,003% e 2,967% e ambos passam nos 82 céus. Esse ganho junta informação externa e mudança do núcleo de p em C8.
 
 | NSIDE | Prior C8 | R̂ de A < 1,01 | R̂ de p < 1,01 | ESS/s de A | ESS/s de p | ESS/s de A(1−p)² |
 |---:|---|---:|---:|---:|---:|---:|
@@ -78,13 +103,12 @@ Cada taxa é a mediana entre céus do ESS central dividido pelos segundos dos 20
 |128|C8|0/3|364|268|1,09|0,80|
 |128|Conjunto|3/3|900|763|2,86|2,43|
 
-O ESS/s controlado de A aumentou 3,17 vezes em 64 e 2,64 em 128. Usando diretamente o relógio das execuções concorrentes, as medianas passaram de 4,54 para 6,65 e de 0,99 para 3,40. Para p, os valores diretos foram 3,64 para 5,08 e 0,86 para 2,56. O máximo R̂ de A no novo núcleo foi 1,00475 em 64 e 1,00425 em 128. Para p foi 1,00763 e 1,00544. O resultado local é promissor, mas não estabelece a meta de 95% no lote de 50 e 32 céus. Alterar a dinâmica não resolve por si só o custo de largura imposto pelo prior misto.
+O ESS/s controlado de A aumentou 3,17 vezes em 64 e 2,64 em 128. Usando diretamente o relógio das execuções concorrentes, as medianas passaram de 4,54 para 6,65 e de 0,99 para 3,40. Para p, os valores diretos foram 3,64 para 5,08 e 0,86 para 2,56. O máximo R̂ de A no novo núcleo foi 1,00475 em 64 e 1,00425 em 128. Para p foi 1,00763 e 1,00544. Os nove pilotos isolam o efeito do núcleo a duração fixa. A avaliação da meta de 95% usa o lote da A100 acima. Alterar a dinâmica não resolve por si só o custo de largura imposto pelo prior misto.
 
 [Resultados individuais](../saidas/c11/benchmark.csv) · [Medianas](../saidas/c11/mistura.csv) · [Tempos controlados em 64](../saidas/c11/tempo64.csv) · [Tempos em 128](../saidas/c11/tempo128.csv)
 
-
-
 ## 3. Cadeias longas de C8
+
 **A calibração simulada não passa em 64 nem em 128.** Recalculei as estatísticas diretamente dos 516 NPZ da A100. Validei os hashes das entradas, os priors calibrados por ID, a forma dos traços, os resumos recebidos e o pareamento. Não excluí cadeias por R̂. Cada céu tem quatro cadeias com 400 passos de aquecimento e 2.000 retidos. Os limites exigem |viés| < 0,2 σ_ref, cobertura inclusiva de 55% a 80% e razão de larguras < 1,20, simultaneamente nas três famílias.
 
 | NSIDE | Prior | Família | Â | Viés / σ_ref | Cobertura | Largura / ref. | Passa |
@@ -106,10 +130,9 @@ O denominador congelado é a referência sem mitigação, com σ_ref de 0,01563 
 
 O viés aditivo calibrado tem intervalos de 95% [−0,551, 0,022] e [−0,797, −0,088] em unidades de σ_ref. A diferença de A frente à referência nos mesmos céus é −0,00071 [−0,00168, +0,00022] e −0,00114 [−0,00266, +0,00034]. O resíduo incremental é pequeno frente ao desvio absoluto do lote. A regra congelada incide sobre o viés absoluto. As coberturas da aditiva calibrada correspondem a 29/50 e 17/32 e têm intervalos bootstrap de 44–72% e 34,4–68,8%. O veredito é do lote e não exclui flutuação amostral.
 
-Em 256, a referência congelada inexiste. A cobertura das três famílias é 0/4 em ambos os priors. As médias calibradas são 0,96412, 0,96400 e 0,96450. As razões internas de largura frente à limpa livre são 1,000, 1,016 e 1,117. As mistas são 1,000, 1,178 e 1,665. Os intervalos de reamostragem com quatro céus têm suporte muito limitado.
+Em 256, a referência congelada inexiste. Nesta seção, os números são os da rodada 8 com o operador original. A cobertura das três famílias é 0/4 em ambos os priors. As médias calibradas são 0,96412, 0,96400 e 0,96450. As razões internas de largura frente à limpa livre são 1,000, 1,016 e 1,117. As mistas são 1,000, 1,178 e 1,665. Os intervalos de reamostragem com quatro céus têm suporte muito limitado.
 
 [Resultados e intervalos por família](../saidas/c11/criterios.csv) · [Contrastes pareados entre priors](../saidas/c11/priors.csv) · [Traços resumidos por céu](../saidas/c11/ceus.csv) · [Tempos e ESS da A100](../saidas/c11/a100_resumo.csv)
-
 
 A métrica primária usa a referência limpa sem mitigação da rodada 4, os mesmos IDs e os percentis empíricos 16 e 84 das cadeias longas. O [script](../scripts/c11_criterios.py) reamostra 10.000 vezes os céus conjuntamente por resolução, conservando pareamento entre famílias, referência e priors. Mantém σ_ref congelado em cada reamostragem. Para 256, a comparação interna com a limpa livre é apenas descritiva. Faltam uma referência sem mitigação e o mínimo de 30 céus.
 
@@ -180,4 +203,4 @@ taskset -c 0 "$py" -B scripts/c11_resultados.py
 taskset -c 0 "$py" -B scripts/c11_contraste.py
 ```
 
-O [pacote adicional da aditiva](../saidas/c11/c11_orbita.zip) usa as entradas de C8 em 64 e 128. A execução em CUDA é `python -Bu scripts/c11_mistura.py --retidos 4000 --saida saidas/c11/orbita_a100`. O script `c11_a100.py` compara os primeiros 2.000 passos retidos com o histórico e também calcula as métricas dos 4.000 quando os traços estão disponíveis.
+O [pacote adicional da aditiva](../saidas/c11/c11_orbita.zip) usa as entradas de C8 em 64 e 128. A execução em CUDA é `python -Bu scripts/c11_mistura.py --retidos 4000 --saida saidas/c11/orbita_a100`. O script `c11_a100.py` usa o CSV compacto de 4.000 retidos. Se receber os NPZ completos, também calcula as métricas nos primeiros 2.000.
