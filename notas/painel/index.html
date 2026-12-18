@@ -334,7 +334,7 @@ svg{max-width:100%;height:auto;display:block}
 <h3>f_NL (Codex 2, rodadas 6 e 7)</h3>
 <p>A cobertura no nulo subiu de 47% para 67%, e a inversão de testes em seis valores de f_NL dá 58–74% nos céus limpos. Mas uma seleção que nenhuma base tinha visto deixou viés de <b>+26</b> em f_NL, com cobertura nula; projetar por região reduz para +12. O excesso dos dados em ℓ 2–4 está ligado aos mapas de seeing no DES, e nenhum cenário simulado o reproduz. <b>Não há medida de f_NL aprovada.</b></p>
 <h3>Campo, nside 256 (Codex 4, rodada 3)</h3>
-<p>O −3,6% em todas as famílias vinha sobretudo da aproximação de Vecchia com ruído (~−2,7%). A versão com síntese harmônica exata está rodando na A100; nos primeiros céus, A está em 0,983–0,986, contra 0,964 da versão antiga. Na aditiva, a nova parametrização triplicou o tamanho efetivo das cadeias. Resultado final entra aqui quando terminar.</p>
+<p>O −3,6% em todas as famílias vinha sobretudo da aproximação de Vecchia com ruído (~−2,7%). Com a síntese harmônica exata (coeficientes até ℓ = 767), a A100 deu Â de 0,993 na limpa, 0,996 na não linear e 0,997 na aditiva, contra 0,964 antes; R̂ de A &lt; 1,01 em 11 de 12 céus e pureza da aditiva em 3,25% (injetado: 3%). São quatro céus por família: o desvio foi corrigido, a calibração em 256 ainda não está certificada.</p>
 <h3>Próximo passo</h3>
 <p>Pausa: o Mateus revisa até onde chegamos antes de qualquer rodada nova.</p>
 </div>
@@ -405,8 +405,8 @@ $("lmet").innerHTML=[
 ].map(m=>`<div class="box"><h3><span>${m[0]} · ${m[1]}</span>${tag(m[2])}</h3><p>${m[3]}</p></div>`).join("");
 
 $("frentes").innerHTML=[
-["Colab: A100","nside 256 do campo, depois a órbita","Treino em simulações (H + I) concluído e entregue. Agora: o nside 256 com síntese harmônica exata e o teste da nova parametrização na aditiva (Codex 4). Depois, a sessão é desligada.","em curso"],
-["Codex 4","rodada 3 do campo","Incorporar o nside 256 corrigido e a órbita; fechar o relatório 11.","fechando"],
+["Colab: A100","nside 256 do campo, depois a órbita","Treino em simulações (H + I) e nside 256 do campo concluídos. Falta só o teste da nova parametrização na aditiva (órbita); depois, a sessão é desligada.","fechando"],
+["Codex 4","rodada 3 do campo","Relatório 11 entregue; o 256 corrigido chegou depois e confirma a previsão dele (0,994).","feito"],
 ["Codex 2","f_NL, rodada 7","Concluída: sem f_NL aprovado.","feito"],
 ["Codex 5","seleção calibrada, rodada 4","Concluída: H + I passa em 256 nos pontos; a seleção inteira ainda precisa de calibração.","feito"],
 ["Claude","coordenação","Entregar os últimos resultados, atualizar esta página e desligar a A100.","fechando"]
@@ -417,7 +417,7 @@ $("passos").innerHTML=[
 ["feito","Função de transferência (I) para os pesos","Quadrática + I passa nos centrais em ℓ 2–9; com 1.280 céus extras, passa por pouco a 95%."],
 ["feito","Campo (G) com cadeias longas","Com a pureza calibrada, largura e convergência passam em 64 e 128."],
 ["feito","H + I em nside 256","Passa nos pontos nas quatro famílias de seleção; deslocamento ≤ 0,11 σ a 95%."],
-["rodando","Nside 256 do campo","Síntese harmônica exata no lugar de Vecchia; rodando na A100."],
+["feito","Nside 256 do campo","Síntese harmônica exata: Â de 0,964 para 0,993–0,997; pureza 3,25%."],
 ["plan","Revisão do Mateus","Antes de qualquer rodada nova: ele vê o que foi feito e diz se as perguntas são as do survey dele."],
 ["plan","Calibrar a seleção inteira","O ponto fraco comum de H + I e da quadrática + I."],
 ["plan","f_NL","Só depois de resolver a seleção inédita (+26) e o excesso ligado ao seeing no DES."],
@@ -427,7 +427,7 @@ $("passos").innerHTML=[
 
 $("terros").innerHTML=[
 ["Campos auxiliares dos céus de f_NL com fator √2 a mais","Codex 2","Céus correlacionados de 4 bins com variância errada","Teste de equivalência com C1; céus refeitos antes de avaliar os cortes"],
-["Nside 256 do campo com Â ≈ 0,964 em todas as famílias","Claude (A100)","Cobertura 0/4 inclusive no céu limpo","Em investigação (Codex 4, rodada 3)"],
+["Nside 256 do campo com Â ≈ 0,964 em todas as famílias","Claude (A100)","Cobertura 0/4 inclusive no céu limpo","Corrigido: Vecchia com ruído; síntese harmônica exata dá 0,993–0,997"],
 ["Regiões norte/sul usavam a longitude galáctica como latitude","Codex 1","9.357 pixels com rótulo errado; nenhum resultado afetado (só as dobras por região)","Rotator em graus com lonlat=True; conferido com o Astropy"],
 ["Peso linear público lido como densidade","Claude","χ² de 12.474 em vez de 764","A coluna é o peso 1/F; F = média/w"],
 ["χ² comparado a 128 como se os bins fossem independentes","Codex 2","\"Abaixo do ruído\" não se sustenta sem a distribuição após o ajuste","Comparações só em céus simulados, com a mesma métrica"],
