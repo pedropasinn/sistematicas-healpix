@@ -2,7 +2,7 @@
 
 Protótipo de mitigação de sistemáticas de imageamento (profundidade, seeing, poeira, estrelas) em mapas HEALPix de contagem de galáxias, sem apagar o sinal cosmológico nas grandes escalas. Tudo foi feito com a amostra pública de LRGs do DESI Legacy Imaging DR9 e com céus simulados (lognormais, CAMB).
 
-**Comece pelo relatório:** [`notas/relatorio-mateus/relatorio.pdf`](notas/relatorio-mateus/relatorio.pdf). O diário de método, com mais figuras, está em `notas/painel/index.html` (abra no navegador).
+**Comece pelo relatório:** [`notas/relatorio-mateus/relatorio.pdf`](notas/relatorio-mateus/relatorio.pdf) (versão em inglês: [`en/report.pdf`](notas/relatorio-mateus/en/report.pdf)). Para ver o fluxo principal rodando, abra [`notas/exemplo.ipynb`](notas/exemplo.ipynb). O diário de método, com mais figuras, está em `notas/painel/index.html` (abra no navegador).
 
 ## Organização
 
@@ -20,6 +20,18 @@ scripts/baixar_dados.sh          # mapas públicos do DESI, ~1 GB, em dados/lrg_
 ```
 
 Cada `codex/RELATORIO-CODEX-N.md` traz os comandos que geram as suas tabelas e figuras em `saidas/cN/`. As rodadas do campo (HMC em JAX) e os lotes grandes de céus simulados foram feitos numa GPU A100 no Colab, a partir dos pacotes gerados por `scripts/cN_pacote.py`; o resto roda em CPU.
+
+## Com os dados de outro survey
+
+`src/entrada.py` lê mapa de contagens, máscara (ou fração de área) e moldes de sistemáticas em FITS HEALPix (mapas completos ou tabelas parciais com coluna de pixel), `.npy` ou arrays, confere nside, ordenação, pixels ausentes e unidades, e devolve o mesmo dicionário que `src/dados.py` devolve para o DESI. Assim os métodos e espectros funcionam sem mudança:
+
+```python
+from src.entrada import carregar_mapas
+d = carregar_mapas("contagens.fits", mascara="fracarea.fits",
+                   sistematicas={"EBV": "ebv.fits", "seeing": "psf.fits", "estrelas": "estrelas.fits"})
+```
+
+O notebook `notas/exemplo.ipynb` mostra os dois caminhos e roda a correção linear e o boosting com dobras em blocos, em menos de um minuto em CPU.
 
 ## Dados
 

@@ -15,3 +15,6 @@ torch==2.16.0
 jax==0.12.1
 jaxlib==0.12.1
 pytest==9.2.0
+# Para abrir e reexecutar notas/exemplo.ipynb
+ipykernel
+nbconvert
