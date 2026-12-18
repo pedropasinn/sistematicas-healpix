@@ -1,0 +1,11 @@
+test_amostras (__main__.Testes.test_amostras) ... ok
+test_cf5 (__main__.Testes.test_cf5) ... ok
+test_complemento (__main__.Testes.test_complemento) ... ok
+test_diagonal (__main__.Testes.test_diagonal) ... ok
+test_direcoes (__main__.Testes.test_direcoes) ... ok
+test_escore (__main__.Testes.test_escore) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 2.458s
+
+OK

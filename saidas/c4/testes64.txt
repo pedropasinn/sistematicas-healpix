@@ -1,0 +1,5 @@
+Erro relativo máximo do gradiente 6.132968396160142e-07
+Reversibilidade, transporte, precisão, massa da proposta e gradiente OK
+estelar escala de erro em p só pela média, sem Poisson 0.0044819720033432275
+restrito escala de erro em p só pela média, sem Poisson 0.004979810733463471
+livre escala de erro em p só pela média, sem Poisson 0.08015484087039725

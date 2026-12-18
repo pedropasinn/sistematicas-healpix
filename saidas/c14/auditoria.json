@@ -1,0 +1,13 @@
+{
+  "sementes": 1728,
+  "perfis": 26880,
+  "limites": 42,
+  "celulas": 210,
+  "congelado": true,
+  "veredito": {
+    "primaria": "mista",
+    "n_celulas": 30,
+    "aprovadas": [],
+    "permite_inferencia": false
+  }
+}

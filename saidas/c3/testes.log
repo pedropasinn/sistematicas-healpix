@@ -1,0 +1,12 @@
+test_contagens (__main__.Testes.test_contagens) ... ok
+test_estimador (__main__.Testes.test_estimador) ... ok
+test_gam (__main__.Testes.test_gam) ... ok
+test_nz (__main__.Testes.test_nz) ... ok
+test_particoes (__main__.Testes.test_particoes) ... ok
+test_pesos (__main__.Testes.test_pesos) ... ok
+test_visitas (__main__.Testes.test_visitas) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 6.472s
+
+OK

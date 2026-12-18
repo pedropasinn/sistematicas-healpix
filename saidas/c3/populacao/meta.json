@@ -1,0 +1,50 @@
+{
+  "limiar_z": 18.79386451165375,
+  "n": 1414337,
+  "faltantes_g": 2607,
+  "arquivos": [
+    "saidas/c3/cache/dr9_lrg_pzbins.fits",
+    "dados/lrg_xcorr/catalogs/more/dr9_lrg_pz.fits",
+    "dados/lrg_xcorr/catalogs/more/dr9_lrg_photom.fits"
+  ],
+  "sul": {
+    "objetos": 1045017,
+    "pixels": 274459,
+    "area": 12800.74835,
+    "blocos": 353,
+    "n_spec": 153182,
+    "min_cel": 483
+  },
+  "decals": {
+    "objetos": 659835,
+    "pixels": 178212,
+    "area": 8126.800950000001,
+    "blocos": 288,
+    "n_spec": 136677,
+    "min_cel": 418
+  },
+  "des": {
+    "objetos": 385182,
+    "pixels": 96247,
+    "area": 4673.9474,
+    "blocos": 135,
+    "n_spec": 16505,
+    "min_cel": 65
+  },
+  "norte": {
+    "objetos": 368701,
+    "pixels": 96570,
+    "area": 4406.6431625000005,
+    "blocos": 119,
+    "n_spec": 52900,
+    "min_cel": 113
+  },
+  "todos": {
+    "objetos": 1414337,
+    "pixels": 371337,
+    "area": 17215.4808625,
+    "blocos": 441,
+    "n_spec": 206159,
+    "min_cel": 607
+  }
+}

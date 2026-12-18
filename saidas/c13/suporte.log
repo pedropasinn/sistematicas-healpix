@@ -1,0 +1,22 @@
+         grupo  regional   fracao      rms
+     decals_L2      True 0.000721 0.050308
+     decals_L3      True 0.000797 0.050307
+EBV*PSFDEPTH_Z     False 0.002192 0.050270
+    EBV*NOBS_Z     False 0.002572 0.050262
+Todos os 45 harmônicos em conjunto (np.float64(0.0051826975414760446), np.float64(0.05019473005585694))
+mapas disparos 5 nas dobras 7 harmônicos 0 rms 0.05041498220986803
+EBV*PSFDEPTH_W2         1
+EBV*GALDEPTH_G          1
+EBV*PSFDEPTH_Z          1
+PSFDEPTH_W2*NOBS_R      1
+PSFDEPTH_W1*NOBS_R      1
+EBV*NOBS_R              1
+PSFDEPTH_Z*PSFSIZE_G    1
+regional disparos 5 nas dobras 7 harmônicos 1 rms 0.050430220844153995
+EBV*PSFDEPTH_W2         1
+EBV*GALDEPTH_G          1
+EBV*PSFDEPTH_Z          1
+PSFDEPTH_W2*NOBS_R      1
+PSFDEPTH_W1*NOBS_R      1
+norte_L3                1
+PSFDEPTH_Z*PSFSIZE_G    1

@@ -1,0 +1,148 @@
+Campos de treino já usados 0
+Campos disponíveis 128
+Campos disponíveis 256
+Campos disponíveis 384
+Campos disponíveis 512
+Campos disponíveis 640
+Campos disponíveis 768
+Campos disponíveis 896
+Campos disponíveis 1024
+Campos disponíveis 1152
+Campos disponíveis 1280
+Campos disponíveis 1408
+Campos disponíveis 1536
+Campos disponíveis 1664
+Campos disponíveis 1792
+Campos disponíveis 1920
+Partição 5 0 posto observado 55
+Partição 5 1 posto observado 55
+Partição 5 2 posto observado 54
+Partição 5 3 posto observado 55
+Partição 5 4 posto observado 55
+Validado 1
+Validado 2
+Validado 3
+Validado 4
+Validado 5
+Validado 6
+Validado 7
+Validado 8
+Validado 9
+Validado 10
+Validado 11
+Validado 12
+Validado 13
+Validado 14
+Validado 15
+Validado 16
+Validado 17
+Validado 18
+Validado 19
+Validado 20
+Validado 21
+Validado 22
+Validado 23
+Validado 24
+Validado 25
+Validado 26
+Validado 27
+Validado 28
+Validado 29
+Validado 30
+Validado 31
+Validado 32
+Validado 33
+Validado 34
+Validado 35
+Validado 36
+Validado 37
+Validado 38
+Validado 39
+Validado 40
+Validado 41
+Validado 42
+Validado 43
+Validado 44
+Validado 45
+Validado 46
+Validado 47
+Validado 48
+Validado 49
+Validado 50
+   familia          rms  linear16  ativo    sigma   oraculo  ep_oraculo  outro_oraculo  ep_outro_oraculo  proprio_outro  ep_proprio_outro        desloc    ep_desloc      vies  ep_vies
+     limpo 2.220446e-16  0.010529    0.0 0.012081  0.000000    0.000000  -1.341671e-12      1.926538e-13       0.000000      7.529244e-14 -1.341671e-12 1.666992e-13 -0.158517 0.141421
+    linear 1.294151e-02  0.010528    1.0 0.012081 -0.026860    0.015742   1.298143e-01      8.179783e-03       0.000690      1.027084e-02  1.036443e-01 1.913650e-02 -0.054873 0.141131
+nao_linear 9.165733e-03  0.031353    1.0 0.012081  0.020512    0.021994   6.387278e-02      5.289837e-03       0.003689      8.420311e-03  8.807339e-02 2.220418e-02 -0.070444 0.141266
+ nao_local 7.261803e-03  0.012618    1.0 0.012081  0.034180    0.020460   4.222635e-02      3.504165e-03       0.014061      4.909057e-03  9.046726e-02 2.098805e-02 -0.068050 0.141630
+    degrau 6.468429e-03  0.013769    1.0 0.012081  0.001335    0.014725   3.352393e-02      5.113006e-03       0.019665      6.444081e-03  5.452449e-02 1.528493e-02 -0.103993 0.143667
+   aditiva 4.232637e-03  0.010212    1.0 0.012081 -4.576937    0.021568   9.454566e-03      6.200935e-03       0.011591      3.834515e-03 -4.555891e+00 2.264753e-02 -4.714408 0.134308
+Campos disponíveis 128
+Campos disponíveis 256
+Campos disponíveis 384
+Campos disponíveis 512
+Campos disponíveis 640
+Campos disponíveis 768
+Campos disponíveis 896
+Campos disponíveis 1024
+Campos disponíveis 1152
+Campos disponíveis 1280
+Campos disponíveis 1408
+Campos disponíveis 1536
+Pares de calibração 32
+Pares de calibração 64
+Pares de calibração 96
+Pares de calibração 128
+Pares de calibração 160
+Pares de calibração 192
+Pares de calibração 224
+Pares de calibração 256
+Pares de calibração 288
+Pares de calibração 320
+Pares de calibração 352
+Pares de calibração 384
+Pares de calibração 416
+Pares de calibração 448
+Pares de calibração 480
+Pares de calibração 512
+Pares de calibração 544
+Pares de calibração 576
+Pares de calibração 608
+Pares de calibração 640
+Pares de calibração 672
+Pares de calibração 704
+Pares de calibração 736
+Pares de calibração 768
+Pares de calibração 800
+Pares de calibração 832
+Pares de calibração 864
+Pares de calibração 896
+Pares de calibração 928
+Pares de calibração 960
+Pares de calibração 992
+Pares de calibração 1024
+Pares de calibração 1056
+Pares de calibração 1088
+Pares de calibração 1120
+Pares de calibração 1152
+Pares de calibração 1184
+Pares de calibração 1216
+Pares de calibração 1248
+Pares de calibração 1280
+Pares de calibração 1312
+Pares de calibração 1344
+Pares de calibração 1376
+Pares de calibração 1408
+Pares de calibração 1440
+Pares de calibração 1472
+Pares de calibração 1504
+Pares de calibração 1536
+Deslocamento pareado na reserva 0.011826389493206293
+Viés absoluto com sinal em sigma_ref
+               antes    depois
+familia                       
+aditiva    -4.714408 -4.751843
+degrau     -0.103993 -0.134331
+limpo      -0.158517 -0.158517
+linear     -0.054873 -0.154617
+nao_linear -0.070444 -0.127413
+nao_local  -0.068050 -0.097398

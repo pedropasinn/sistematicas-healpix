@@ -1,0 +1,21 @@
+{
+  "versao": 1,
+  "antes_da_avaliacao": true,
+  "f_injetado": [0, 25, -25],
+  "sementes_validacao": [29000, 29099],
+  "sementes_calibracao": [39000, 39255],
+  "b": [2.0, 2.1, 2.2, 2.3],
+  "p": 1.0,
+  "nsides": [32,64],
+  "bordas_ell": [2,5,8,12,18,27,40,64],
+  "primario": "projecao 18 por bin NSIDE 32, area completa. Seguem p16, pesos18, pesos16, comum18, comum16, e mesma ordem a 64. Bruto e referencia.",
+  "familias_obrigatorias": ["limpo","linear","nao_linear","nao_local","degrau","seeing","celulas"],
+  "unidade": "cada f injetado e familia separadamente, em cada analise (bin 1 e conjunta)",
+  "vies": "abs(media estimador de maxima verossimilhanca - verdade) / DP amostral da celula < 0.2",
+  "cobertura": "fracao com delta qui2 perfilado <=1 entre 0.55 e 0.80 inclusive",
+  "largura": "DP amostral / DP bruto limpo na mesma resolucao, bins e f <=1.2",
+  "aceitacao": "todas as celulas obrigatorias simultaneamente, sem recalibrar nos testes. Aditiva reportada separada. Sem aprovacao, dados so como diagnostico da primaria.",
+  "verossimilhanca": "bandas de autos e cruzados, gaussiana, media quadratica em f e linear em A, covariancia de ceus limpos independentes nos tres pontos regularizada por blocos de banda, variacao com f. Grade f -120 a 120, passo 0.5. A entre 0.15 e 2.6.",
+  "populacao": "C6 principal completo para bin 1, convertido para area e janela, erro J e prior de amplitude gaussiano 1 +/- 1, sem supor calibracao para outros bins. Nenhum termo injetado nos controles.",
+  "transferencia": "R por banda de medias de auto sem shot, cruzados geometricos com residuo matricial, so calibracao limpa separada, nos tres f."
+}

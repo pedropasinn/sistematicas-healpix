@@ -1,0 +1,10 @@
+test_agregacao (__main__.Testes.test_agregacao) ... ok
+test_covariancia (__main__.Testes.test_covariancia) ... ok
+test_likelihood (__main__.Testes.test_likelihood) ... ok
+test_operador (__main__.Testes.test_operador) ... ok
+test_separacao (__main__.Testes.test_separacao) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.083s
+
+OK

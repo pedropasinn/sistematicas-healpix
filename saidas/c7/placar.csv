@@ -1,0 +1,10 @@
+metodo,F,potencia,A,passa
+H,4,4,1,False
+H+I,4,4,4,True
+cf2,4,4,4,True
+cf5,4,4,4,True
+cf5+I,4,4,4,True
+gls,5,4,1,False
+invariante,4,4,1,False
+P10,4,4,1,False
+P10+I,4,4,4,True

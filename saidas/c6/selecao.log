@@ -1,0 +1,24 @@
+validação 0
+validação 1
+validação 2
+validação 3
+validação 4
+              a             b  ...          d4        ganho
+0  seeing_q10_r  seeing_q10_z  ...  611.659832  2150.454231
+1  seeing_q50_r  seeing_q10_z  ...  567.941407  2059.082333
+2  seeing_q10_z  seeing_q50_z  ...  503.617575  1890.919067
+3  seeing_q10_z  seeing_q90_z  ...  481.258610  1820.153705
+4  seeing_q90_r  seeing_q10_z  ...  486.479338  1803.849297
+
+[5 rows x 8 columns]               a             b  ...          d4        ganho
+0  seeing_q10_r  seeing_q10_z  ...  611.659832  2150.454231
+
+[1 rows x 8 columns]
+Npix 139870 134589 pontuações base           -294.261850
+selecionado    1929.900662
+p10            1929.900662
+todos          2216.171398
+dtype: float64
+selecionado 0.8859675967738592 [0.81860866 0.96367971] dif vs 87% [-129.46374216  206.99996397]
+p10 0.8859675967738592 [0.81860866 0.96367971] dif vs 87% [-129.46374216  206.99996397]
+ganho 46-16 [1746.98398666 3298.81399783]

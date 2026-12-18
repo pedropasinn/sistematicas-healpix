@@ -1,0 +1,26 @@
+test_cortes (__main__.C9.test_cortes) ... ok
+test_covariancia (__main__.C9.test_covariancia) ... ok
+test_lotes (__main__.C9.test_lotes) ... ok
+test_modos (__main__.C9.test_modos) ... ok
+test_nativos (__main__.C9.test_nativos) ... ok
+test_perfil (__main__.C9.test_perfil) ... ok
+test_pesos (__main__.C9.test_pesos) ... ok
+test_transferencia (__main__.C9.test_transferencia) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 2.488s
+
+OK
+test_cortes (__main__.C9.test_cortes) ... ok
+test_covariancia (__main__.C9.test_covariancia) ... ok
+test_lotes (__main__.C9.test_lotes) ... ok
+test_modos (__main__.C9.test_modos) ... ok
+test_nativos (__main__.C9.test_nativos) ... ok
+test_perfil (__main__.C9.test_perfil) ... ok
+test_pesos (__main__.C9.test_pesos) ... ok
+test_transferencia (__main__.C9.test_transferencia) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 2.184s
+
+OK

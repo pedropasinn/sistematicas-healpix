@@ -1,0 +1,11 @@
+test_conjunto (__main__.Testes.test_conjunto) ... ok
+test_evidencia (__main__.Testes.test_evidencia) ... ok
+test_lote (__main__.Testes.test_lote) ... ok
+test_ortogonal (__main__.Testes.test_ortogonal) ... ok
+test_poisson (__main__.Testes.test_poisson) ... ok
+test_retomada (__main__.Testes.test_retomada) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 10.970s
+
+OK

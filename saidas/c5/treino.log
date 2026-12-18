@@ -1,0 +1,18 @@
+{'ns': 64, 'treino': 1536, 'calibracao': 384, 'repeticoes': 2, 'inicio': 10000, 'dispositivo': 'cpu', 'torch': '2.16.0+cpu', 'numpy': '2.5.5', 'hash': 'cb4f3de47b4760de2dc840c6283b66e060c5349d6e0e18e710588f913d4fddc7', 'codigo': 'e68f6e160c12b04cf4a6c3aa3f85986d0d88b73b7ce7249344b7ed9e72e57669'} checkpoint 256 base (23838, 55)
+Campos disponíveis 128
+Campos disponíveis 256
+Campos disponíveis 384
+Campos disponíveis 512
+Campos disponíveis 640
+Campos disponíveis 768
+Campos disponíveis 896
+Campos disponíveis 1024
+Campos disponíveis 1152
+Campos disponíveis 1280
+Campos disponíveis 1408
+Campos disponíveis 1536
+Campos disponíveis 1664
+Campos disponíveis 1792
+Campos disponíveis 1920
+estreito limiar 0.0 ativos na calibração 0 de 384
+largo limiar 0.22968083102970804 ativos na calibração 3 de 384

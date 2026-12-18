@@ -1,0 +1,10 @@
+{
+  "ns": 256,
+  "treino": 1536,
+  "calibracao": 384,
+  "dispositivo": "cuda",
+  "hash": "6b34531e5878ca7d1be4355f62edda631dbf3967e746a09408da87ef21fcfe61",
+  "codigo": "3223daf4ecbe44ccabb8700f3516d5f159ae7e6ac6c737a0a85088d3862b6822",
+  "torch": "2.14.1+cu130",
+  "numpy": "2.4.6"
+}

@@ -1,0 +1,11 @@
+test_c10 (__main__.Testes.test_c10) ... ok
+test_crossfit (__main__.Testes.test_crossfit) ... ok
+test_integral (__main__.Testes.test_integral) ... ok
+test_invariancia (__main__.Testes.test_invariancia) ... ok
+test_nulos (__main__.Testes.test_nulos) ... ok
+test_regional (__main__.Testes.test_regional) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.243s
+
+OK

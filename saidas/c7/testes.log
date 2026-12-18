@@ -1,0 +1,17 @@
+test_colab (__main__.Testes.test_colab) ... ok
+test_identidade (__main__.Testes.test_identidade) ... ok
+test_interacoes (__main__.Testes.test_interacoes) ... ok
+test_p10 (__main__.Testes.test_p10) ... ok
+test_sem_pixel_proprio (__main__.Testes.test_sem_pixel_proprio) ... Partição 2 0 posto observado 55
+Partição 2 1 posto observado 54
+Partição 5 0 posto observado 55
+Partição 5 1 posto observado 55
+Partição 5 2 posto observado 54
+Partição 5 3 posto observado 55
+Partição 5 4 posto observado 55
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 12.768s
+
+OK

@@ -1,0 +1,12 @@
+test_geometrias (__main__.Testes.test_geometrias) ... ok
+test_injecao (__main__.Testes.test_injecao) ... ok
+test_lote (__main__.Testes.test_lote) ... ok
+test_mascaras (__main__.Testes.test_mascaras) ... ok
+test_propagacao (__main__.Testes.test_propagacao) ... ok
+test_reserva (__main__.Testes.test_reserva) ... ok
+test_transferencia (__main__.Testes.test_transferencia) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.678s
+
+OK

@@ -11,9 +11,22 @@ Protótipo de mitigação de sistemáticas de imageamento (profundidade, seeing,
 - `codex/` — `PASSAGEM-CODEX-N.md` é o pedido de cada rodada; `RELATORIO-CODEX-N.md`, o relatório, com tabelas, critérios congelados e como reproduzir.
 - `notas/` — relatório final, diário de método e o dossiê inicial.
 
+## Como rodar
+
+```bash
+python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
+scripts/baixar_dados.sh          # mapas públicos do DESI, ~1 GB, em dados/lrg_xcorr/
+.venv/bin/python -m pytest tests -q
+```
+
+Cada `codex/RELATORIO-CODEX-N.md` traz os comandos que geram as suas tabelas e figuras em `saidas/cN/`. As rodadas do campo (HMC em JAX) e os lotes grandes de céus simulados foram feitos numa GPU A100 no Colab, a partir dos pacotes gerados por `scripts/cN_pacote.py`; o resto roda em CPU.
+
 ## Dados
 
-Os mapas públicos ficam em `dados/lrg_xcorr/misc/` (fora do git) e vêm de
-<https://data.desi.lbl.gov/public/papers/c3/lrg_xcorr_2023/v1/misc/>. Os espectros do DESI DR1 vêm de <https://data.desi.lbl.gov/public/dr1/spectro/redux/iron/zcatalog/v1/>. As saídas (`saidas/`) não são versionadas: cada relatório diz como regenerá-las.
+Os mapas vêm de <https://data.desi.lbl.gov/public/papers/c3/lrg_xcorr_2023/v1/> (Zhou et al. 2023) e os espectros do DESI DR1 de <https://data.desi.lbl.gov/public/dr1/spectro/redux/iron/zcatalog/v1/>. Nada disso é versionado.
+
+## Saídas
+
+`saidas/` é ignorada pelo git, mas as tabelas, logs e figuras citados nos relatórios (cerca de 20 MB) foram incluídos para que os links funcionem no GitHub. Ficaram de fora os pacotes do Colab (`*.zip`), as cadeias e caches em `*.npz` e as tabelas grandes (`saidas/c9/estimativas.csv`, `saidas/c13/ceus.csv`, `saidas/c12/ajustes.csv.gz`, `saidas/c14/*.csv.gz`), cerca de 800 MB no total; esses se regeneram pelos scripts de cada rodada.
 
 Feito com agentes de IA (Claude, da Anthropic, coordenando; Codex, da OpenAI) e Google Colab, em 17/12/2026.

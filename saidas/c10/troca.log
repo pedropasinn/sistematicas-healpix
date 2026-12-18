@@ -1,0 +1,16 @@
+Partição 5 0 posto observado 55
+Partição 5 1 posto observado 55
+Partição 5 2 posto observado 54
+Partição 5 3 posto observado 55
+Partição 5 4 posto observado 55
+                          mean           sem
+familia metodo                              
+fora    cf5       2.085612e-15  1.141372e-14
+        espacial -1.357883e-02  3.290222e-03
+        mapas    -1.180765e-06  1.170051e-03
+int5    cf5       9.517099e-04  8.064348e-03
+        espacial -9.089342e-03  4.298485e-03
+        mapas    -9.089342e-03  4.298485e-03
+limpo   cf5       9.732856e-15  7.736295e-15
+        espacial  7.342024e-04  6.178333e-04
+        mapas     3.605504e-04  5.894498e-04
